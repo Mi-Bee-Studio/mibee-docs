@@ -2,7 +2,7 @@
 
 MiBee NVR supports a wide range of IP cameras through various protocols including RTSP (H.264/H.265/MJPEG), HTTP JPEG, and ONVIF. This guide provides comprehensive compatibility information for popular camera brands, including supported protocols, configuration examples, and troubleshooting tips.
 
-**ONVIF Integration**: For comprehensive ONVIF camera support, discovery methods, PTZ control, and troubleshooting, see the [ONVIF Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/onvif-guide.md).
+**ONVIF Integration**: For comprehensive ONVIF camera support, discovery methods, PTZ control, and troubleshooting, see the [ONVIF Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onvif-guide.md).
 
 ## Quick Start (Top 3 Brands)
 
@@ -641,7 +641,7 @@ Pick whichever way the device exposes it:
 
 1. **Direct RTSP** (most commercial dual-spectrum cameras): vendors usually expose the thermal channel on a second RTSP path (e.g. Hikvision `/Streaming/Channels/201`) — add it as a regular RTSP camera.
 2. **ONVIF with a hand-picked profile**: ONVIF profile enumeration sometimes omits the thermal channel or gives it an indistinguishable name — select the second media profile's token manually in the camera edit form.
-3. **GB28181**: when the device marks the thermal channel in its catalog with `PhotoelectricImagingType=2`, the NVR auto-enrolls it and labels it as the thermal channel (see the [GB28181 guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/gb28181-guide.md)).
+3. **GB28181**: when the device marks the thermal channel in its catalog with `PhotoelectricImagingType=2`, the NVR auto-enrolls it and labels it as the thermal channel (see the [GB28181 guide](gb28181.md)).
 
 ### Labeling and temperature configuration
 
@@ -849,9 +849,9 @@ cameras:
 
 ### Documentation
 
-- [MiBee NVR Configuration Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/configuration.md)
-- [MiBee NVR API Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/api/README.md)
-- [MiBee NVR Getting Started](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/getting-started.md)
+- [MiBee NVR Configuration Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/configuration.md)
+- [MiBee NVR API Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/api/README.md)
+- [MiBee NVR Getting Started](quickstart.md)
 
 ### Community Support
 
@@ -859,11 +859,10 @@ cameras:
 - Discussions: [MiBee NVR Discussions](https://github.com/Mi-Bee-Studio/MiBeeNvr/discussions)
 - Discord: Join our community server for help
 
-### Professional Support
+### Integration Questions
 
-- Commercial support available for enterprise users
-- Contact us for custom camera integration
-- On-site consultation available for large deployments
+- Custom camera integration: open a GitHub Discussion with the device model and protocol details
+- Large deployments: share your topology in the Discussion so the community can compare notes
 
 ## Camera Discovery Tools
 
@@ -1080,7 +1079,7 @@ flowchart LR
 
 ### Notes & limitations
 
-- **H.265 handling for RTMP targets**. Classic RTMP carries H.264 only: with `transcode_policy: "auto"` H.265 sources are transcoded to H.264 (see [Relay Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/relay-guide.md)); H.264 sources are forwarded directly with zero transcode overhead. **When the receiver is another MiBee NVR**, set the policy to `passthrough` and H.265 is forwarded natively via enhanced-RTMP (hvc1) — zero transcode cost on the sender, suitable for many concurrent streams on ARM SBCs.
+- **H.265 handling for RTMP targets**. Classic RTMP carries H.264 only: with `transcode_policy: "auto"` H.265 sources are transcoded to H.264 (see [Relay Guide](relay.md)); H.264 sources are forwarded directly with zero transcode overhead. **When the receiver is another MiBee NVR**, set the policy to `passthrough` and H.265 is forwarded natively via enhanced-RTMP (hvc1) — zero transcode cost on the sender, suitable for many concurrent streams on ARM SBCs.
 - **Audio is forwarded**: AAC audio is passed through; G.711-only sources are handled per target platform requirements (see Relay Guide).
 - **Target must be reachable**: the relay dials OUT to the target, so the target's RTMP/RTSP port must be accessible (port-forward if behind NAT).
 - **Resilient reconnect**: if the source camera or target connection drops, the relay retries with exponential backoff and resumes automatically.

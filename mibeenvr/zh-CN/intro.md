@@ -1,6 +1,6 @@
 # 产品介绍
 
-> 适用于 MiBeeNvr v0.15.0
+> 适用于 MiBeeNvr v0.16.1
 
 MiBee NVR 是一个用 Go 语言编写的轻量级、自托管网络视频录像机（NVR）。它将 IP 摄像头的视频流录制为 MP4 片段并保存到磁盘，提供现代化 Web 界面用于查看录像、管理摄像头和访问录制内容。
 
@@ -78,6 +78,7 @@ MiBee Nvr v0.11.0 采用 **AGPL-3.0** 开源许可证。
 
 ## 获取帮助
 
+- **视频教程**：[B 站系列 · 3 集起步](video-tutorials.md)——从空机器到第一路画面
 - **GitHub Issues**：[MiBeeNvr Issues](https://github.com/Mi-Bee-Studio/MiBeeNvr/issues)
 - **讨论区**：[MiBeeNvr Discussions](https://github.com/Mi-Bee-Studio/MiBeeNvr/discussions)
-- **升级指南**：[升级指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/upgrade-guide.md)
+- **升级指南**：[升级指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/upgrade-guide.md)

@@ -84,6 +84,11 @@
           "slug": "hw-transcode",
           "file": "hw-transcode.md",
           "title": "Docker 硬件转码指南"
+        },
+        {
+          "slug": "https",
+          "file": "https.md",
+          "title": "HTTPS 部署指南"
         }
       ]
     },
@@ -134,6 +139,11 @@
           "slug": "recording-playback",
           "file": "recording-playback.md",
           "title": "录制与回放"
+        },
+        {
+          "slug": "clips",
+          "file": "clips.md",
+          "title": "片段剪辑与分享短链"
         },
         {
           "slug": "adaptive-recording",
@@ -194,6 +204,16 @@
           "slug": "remote-access",
           "file": "remote-access.md",
           "title": "远程访问 Remote Access"
+        },
+        {
+          "slug": "users-roles",
+          "file": "users-roles.md",
+          "title": "用户与角色"
+        },
+        {
+          "slug": "audit",
+          "file": "audit.md",
+          "title": "操作审计"
         }
       ]
     },
@@ -241,9 +261,19 @@
           "title": "存储管理"
         },
         {
+          "slug": "backup-restore",
+          "file": "backup-restore.md",
+          "title": "备份与恢复"
+        },
+        {
           "slug": "observability",
           "file": "observability.md",
           "title": "可观测性手册"
+        },
+        {
+          "slug": "diagnostics",
+          "file": "diagnostics.md",
+          "title": "诊断包（支持与排障）"
         },
         {
           "slug": "performance",

@@ -1,11 +1,18 @@
 # Feature Overview
 
-> Applies to MiBeeNvr v0.15.0 (released 2026-11)
+> Applies to MiBeeNvr v0.16.1 (December 2026)
 
 Everything MiBee NVR can do, on one page. Each section links to its dedicated guide — treat this as the map, and dive into the spots that interest you.
 
 ![Surveillance grid](images/surveillance.webp)
 
+## v0.16.0 Highlights
+
+- **Multi-user roles + audit trail** — role-based access is enforced; mutating requests are logged asynchronously.
+- **Pure-Go clip sharing with expiring links** — no transcode needed; clips can span multiple recordings by wall-clock range.
+- **One-click LAN HTTPS and a first-run wizard** — simpler secure deployment and onboarding.
+- **Tier-based resource budgets** — cache/buffer sizing follows the selected device tier, with an overridable config.
+- **Snapshots and hub pixel gating without FFmpeg** — decoded in-process; FFmpeg remains as a fallback for exotic formats.
 ## Camera Ingest
 
 | Ingest method | Suitable devices | Highlights |
@@ -19,7 +26,7 @@ Everything MiBee NVR can do, on one page. Each section links to its dedicated gu
 | HTTP JPEG / MJPEG | ESP32-class low-power DIY cams | Snapshot and MJPEG streams; pairs with MiBeeCam firmware |
 | Raspberry Pi cameras | USB / CSI modules | Via an RTSP service (rpi-cam) |
 
-Zero-config discovery: ONVIF WS-Discovery scanning + mDNS/DNS-SD service advertisement + UDP broadcast responder — open the web UI in your LAN and both the NVR and cameras show up. v0.15.0 also adds **zero-touch camera onboarding**: a temporary alias reaches cameras still on their factory-default subnet, ONVIF or Hikvision ISAPI rewrites their network settings, and serial matching relocates and enrolls them. It needs Linux `CAP_NET_ADMIN`, one broadcast domain, and camera HTTP port 80. The feature is off by default; see [Zero-Touch Camera Onboarding](#zero-touch-camera-onboarding).
+Zero-config discovery: ONVIF WS-Discovery scanning + mDNS/DNS-SD service advertisement + UDP broadcast responder — open the web UI in your LAN and both the NVR and cameras show up. The NVR also adds **zero-touch camera onboarding**: a temporary alias reaches cameras still on their factory-default subnet, ONVIF or Hikvision ISAPI rewrites their network settings, and serial matching relocates and enrolls them. It needs Linux `CAP_NET_ADMIN`, one broadcast domain, and camera HTTP port 80. The feature is off by default; see [Zero-Touch Camera Onboarding](#zero-touch-camera-onboarding) and the [dedicated guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onboarding.md).
 
 ## Live Viewing
 
@@ -64,15 +71,15 @@ SIP cameras/platforms REGISTER directly to the NVR and appear as regular cameras
 - **Lower-level cascade**: the NVR registers to an upper platform, forwards catalog/alarms; the upper platform can request NVR-local recordings (as of v0.13 the main stream activates on demand at playback time — nothing is pulled while idle); per-camera catalog convergence and optional sub-stream cascading keep your uplink light
 - **GB35114**: A-level certificate mutual auth / B-level per-AU video signatures / C-level SM4 media encryption (SM2/SM3/SM4, requires a `-tags gb35114` build; #1079) — full-level coverage of the national-standard video security chain
 
-> Off by default — enabling is opt-in. See the [GB/T 28181 guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/gb28181-guide.md).
+> Off by default — enabling is opt-in. See the [GB/T 28181 guide](gb28181.md).
 
 ## Smart Features
 
 - **Browser-side AI detection**: ONNX Runtime Web (WebGPU → WASM SIMD fallback) runs YOLO11 inference in your browser — zero server load, works even on aging NVR hardware
-- **ROI zones**: draw the doorway / hallway / gate; only targets inside the zone raise events. Confidence, frame-skip and class filters all tunable (see the [AI tuning guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/ai-detection-tuning.md))
+- **ROI zones**: draw the doorway / hallway / gate; only targets inside the zone raise events. Confidence, frame-skip and class filters all tunable (see the [AI tuning guide](ai-detection.md))
 - **MiBeeVision integration**: optional external AI backend (as of v0.13: multi-instance routing via `vision.instances` + push circuit-breaker with automatic back-off) — the NVR pushes recording segments and re-pushes missed ones after reconnects; AI event snapshot endpoint. The official **MiBeeVision Lite** binary is distributed free through the release hub ([Lite v0.1.0](https://github.com/mickeyzzc/releases/releases/tag/mibee-vision-v0.1.0); independent version line, single camera, CPU inference, Linux x86_64/ARM64) — no self-built AI backend required
-- **Camera-side motion detection**: ONVIF MotionAlarm events serve directly as a recording trigger (`motion_source: camera:onvif`, see the [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/onvif-guide.md)) — detection work is offloaded to the camera, zero decode cost on the NVR
-- **Thermal / dual-spectrum cameras**: a thermal channel records continuously as its own camera entry (AI-analysis push skipped by default); pair visible and thermal channels with `spectrum_group` for side-by-side viewing, override the main-stream profile to pick the thermal channel, and get automatic labels on GB28181 catalog entries carrying PhotoelectricImagingType. Spot probes, max/min temperature chips, hover readouts, over-threshold highlighting, and minute-level temperature-history playback are included; device temperature alarms drive linked recording plus an evidence snapshot (both the ONVIF RadiometryAlarm and GB alarm NOTIFY paths). See the [camera guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/camera-guide.md#thermal--dual-spectrum-cameras) and [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/onvif-guide.md)
+- **Camera-side motion detection**: ONVIF MotionAlarm events serve directly as a recording trigger (`motion_source: camera:onvif`, see the [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onvif-guide.md)) — detection work is offloaded to the camera, zero decode cost on the NVR
+- **Thermal / dual-spectrum cameras**: a thermal channel records continuously as its own camera entry (AI-analysis push skipped by default); pair visible and thermal channels with `spectrum_group` for side-by-side viewing, override the main-stream profile to pick the thermal channel, and get automatic labels on GB28181 catalog entries carrying PhotoelectricImagingType. Spot probes, max/min temperature chips, hover readouts, over-threshold highlighting, and minute-level temperature-history playback are included; device temperature alarms drive linked recording plus an evidence snapshot (both the ONVIF RadiometryAlarm and GB alarm NOTIFY paths). See the [camera guide](camera-guide.md#thermal--dual-spectrum-cameras) and [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onvif-guide.md)
 - **Health monitoring**: multi-level camera health checks, auto-remediation, blacklisting, IP-drift self-healing (re-discovers cameras by ONVIF serial number)
 - **SSE live events**: camera status, health events and segment completion stream to the UI in real time
 
@@ -164,7 +171,7 @@ Zero-touch onboarding is for cameras still on the vendor's factory-default subne
 3. Call `POST /api/onboarding/scan`, then `POST /api/onboarding/adopt` with credentials and the target address. Per-camera overrides are `mode`, `static_ip`, and `prefix_len`; static mode is recommended.
 4. Confirm the camera appears at its new address on the Cameras page; recording behaves exactly like a manually added camera.
 
-Scan results distinguish activated, factory-unactivated, and credentials-required devices. Activate an unactivated device in its web UI or the vendor tool first. Hikvision static mode falls back to ISAPI when ONVIF rejects network writes. Concurrent scans/adopts return `409`. DHCP mode refuses to guess when the serial is not unique; retry in static mode. For full endpoints, see the product repository's `docs/en/api/onboarding.md` at v0.15.0.
+Scan results distinguish activated, factory-unactivated, and credentials-required devices. Activate an unactivated device in its web UI or the vendor tool first. Hikvision static mode falls back to ISAPI when ONVIF rejects network writes. Concurrent scans/adopts return `409`. DHCP mode refuses to guess when the serial is not unique; retry in static mode. For full endpoints, see the product repository's `docs/en/api/onboarding.md` at v0.16.1.
 
 ## Performance & Reliability
 
@@ -187,6 +194,6 @@ The design baseline is a **low-end ARM board** (1GB RAM, Cortex-A53 class); all 
 
 ## Next Steps
 
-- Get running fast: [Getting Started](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/getting-started.md)
+- Get running fast: [Getting Started](quickstart.md)
 - See real-world recipes: [Scenario Playbooks](scenarios.md)
 - Comparing options: [How It Compares](comparison.md)

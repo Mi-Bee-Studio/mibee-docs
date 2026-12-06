@@ -1,6 +1,6 @@
 # 可观测性手册
 
-MiBee NVR 内置一整套排障与监控能力：链路（Flow）页、端到端延迟显示、健康稳定性数据、按相机帧追踪采样、Prometheus 指标与 Grafana 面板、OpenTelemetry 分布式追踪与远程日志。本文是这些能力的总入口；Prometheus 指标明细另见 [metrics.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/metrics.md)。
+MiBee NVR 内置一整套排障与监控能力：链路（Flow）页、端到端延迟显示、健康稳定性数据、按相机帧追踪采样、Prometheus 指标与 Grafana 面板、OpenTelemetry 分布式追踪与远程日志。本文是这些能力的总入口；Prometheus 指标明细另见 [metrics.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/metrics.md)。
 
 ## 链路（Flow）页
 
@@ -78,7 +78,7 @@ flowchart LR
 
 ### 抓取
 
-`/metrics` 端点默认公开（可用 `metrics_auth` 加 BasicAuth），Prometheus 抓取配置见 [metrics.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/metrics.md#访问指标)。
+`/metrics` 端点默认公开（可用 `metrics_auth` 加 BasicAuth），Prometheus 抓取配置见 [metrics.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/metrics.md#访问指标)。
 
 ### 导入面板
 
@@ -144,7 +144,7 @@ observability:
 
 ## 相关文档
 
-- [metrics.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/metrics.md) — 全部 Prometheus 指标明细
-- [configuration.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/configuration.md) — `observability` 配置项
+- [metrics.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/metrics.md) — 全部 Prometheus 指标明细
+- [configuration.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/configuration.md) — `observability` 配置项
 - [performance.md](performance.md) — 内存分层与后台 I/O 预算（含 `nvr_iobudget_*` / `nvr_memlimit_bytes` 指标）
-- [troubleshooting.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/troubleshooting.md) — 常见问题排查
+- [troubleshooting.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/troubleshooting.md) — 常见问题排查

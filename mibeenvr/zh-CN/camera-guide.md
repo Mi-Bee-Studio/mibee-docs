@@ -2,7 +2,7 @@
 
 MiBee NVR 通过多种协议支持广泛的 IP 摄像头，包括 RTSP（H.264/H.265/MJPEG）、HTTP JPEG 和 ONVIF。本指南提供主流摄像头品牌的全面兼容性信息，包括支持的协议、配置示例和故障排除技巧。
 
-**ONVIF 集成**：有关全面的 ONVIF 摄像头支持、发现方法、PTZ 控制和故障排除，请参阅 [ONVIF 指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/onvif-guide.md)。
+**ONVIF 集成**：有关全面的 ONVIF 摄像头支持、发现方法、PTZ 控制和故障排除，请参阅 [ONVIF 指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/onvif-guide.md)。
 
 ## 快速入门（Top 3 品牌）
 
@@ -667,7 +667,7 @@ cameras:
 
 1. **RTSP 直连**（多数商用双光谱机）：厂商通常把热通道放在第二路 RTSP 地址（例如海康 `/Streaming/Channels/201`），照常按 RTSP 添加。
 2. **ONVIF 手选 profile**：ONVIF 枚举的 profile 有时不含热通道、或名称上无从分辨——在摄像头编辑页手动选择第二 media profile 的 profile token。
-3. **GB28181**：设备在目录中以 `PhotoelectricImagingType=2` 标注热通道时，NVR 自动建机并标记为热成像通道（详见 [GB28181 指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/gb28181-guide.md)）。
+3. **GB28181**：设备在目录中以 `PhotoelectricImagingType=2` 标注热通道时，NVR 自动建机并标记为热成像通道（详见 [GB28181 指南](gb28181.md)）。
 
 ### 标注与温度配置
 
@@ -867,9 +867,9 @@ cameras:
 
 ### 文档
 
-- [MiBee NVR 配置指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/configuration.md)
-- [MiBee NVR API 参考](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/api/README.md)
-- [MiBee NVR 入门指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/getting-started.md)
+- [MiBee NVR 配置指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/configuration.md)
+- [MiBee NVR API 参考](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/api/README.md)
+- [MiBee NVR 入门指南](quickstart.md)
 
 ### 社区支持
 
@@ -877,11 +877,10 @@ cameras:
 - 讨论区：[MiBee NVR Discussions](https://github.com/Mi-Bee-Studio/MiBeeNvr/discussions)
 - Discord：加入我们的社区服务器获取帮助
 
-### 专业支持
+### 集成问题
 
-- 为企业用户提供商业支持
-- 联系我们进行自定义摄像头集成
-- 针对大型部署提供现场咨询
+- 自定义摄像头集成：在 GitHub Discussions 提供设备型号与协议细节
+- 大型部署：在 Discussions 分享拓扑，便于社区对照经验
 
 ## 摄像头发现工具
 
@@ -961,7 +960,7 @@ sudo nmap -sV -p 554,80,8080 --open 192.168.1.0/24
 
 这是连接 NVR 无法直接拨出的摄像头的推荐方式。
 
-详细架构设计请参见[架构文档](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/architecture.md)。
+详细架构设计请参见[架构文档](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/architecture.md)。
 
 ### 前置条件
 
