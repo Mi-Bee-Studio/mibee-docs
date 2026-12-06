@@ -66,27 +66,8 @@ curl -u admin:password \
 
 ## 双向对讲
 
-### 启用对讲
-
-```yaml
-cameras:
-  - id: "front-door"
-    name: "前门"
-    protocol: "rtsp"
-    encoding: "h264"
-    url: "rtsp://192.168.1.100:554/stream"
-    audio:
-      enabled: true
-      codec: "g711"
-      two_way: true               # 启用双向对讲
-    enabled: true
-```
-
-### 对讲功能
-
-- 在 Web UI 中点击「麦克风」图标开始对讲
-- 支持浏览器麦克风输入
-- 支持 G.711 和 Opus 编码
+- **GB28181 相机**：支持双向对讲——在实时视图中使用语音对讲面板。
+- **RTSP / 小米等其它协议**：双向对讲暂未支持。v0.16.2 已移除设置页中未与后端联通的「双向语音」开关及本文档此前列出的 `audio.two_way` 配置示例（该配置项在服务端并不存在）。
 
 ### 对讲参数
 

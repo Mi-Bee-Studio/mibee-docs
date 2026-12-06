@@ -66,35 +66,8 @@ curl -u admin:password \
 
 ## Two-Way Talk
 
-### Enable Talk
-
-```yaml
-cameras:
-  - id: "front-door"
-    name: "Front Door"
-    protocol: "rtsp"
-    encoding: "h264"
-    url: "rtsp://192.168.1.100:554/stream"
-    audio:
-      enabled: true
-      codec: "g711"
-      two_way: true               # Enable two-way talk
-    enabled: true
-```
-
-### Talk Features
-
-- Click the **microphone** icon in the web UI to start talking.
-- Uses the browser's microphone input.
-- Supports G.711 and Opus codecs.
-
-### Talk Parameters
-
-| Parameter | Description |
-|-----------|-------------|
-| Codec | G.711 (broad compatibility) or Opus (better quality) |
-| Latency | Typically 200–500 ms |
-| Bandwidth | G.711: 64 kbps, Opus: 32–128 kbps |
+- **GB28181 cameras**: supported — use the talk panel in the live view.
+- **RTSP / Xiaomi and other protocols**: not supported yet. v0.16.2 removed the non-functional "two-way audio" toggle from the settings page along with the `audio.two_way` configuration example previously listed here (that option never existed server-side).
 
 ## Audio Storage
 
