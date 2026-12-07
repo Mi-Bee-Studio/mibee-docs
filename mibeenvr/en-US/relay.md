@@ -289,7 +289,7 @@ cameras:
 
 ### Hardware Requirements
 
-**Banana Pi M5 Production Server:**
+**Example low-power ARM server:**
 - **Hardware Acceleration:** Uses v4l2m2m codec (vendor kernel)
 - **CPU Fallback:** Falls back to libx264 on mainline kernel
 - **Performance:** Hardware transcode at 1080p@30fps with < 10% CPU usage
@@ -737,6 +737,6 @@ curl http://localhost:9090/api/cameras/front-door/health
 ---
 
 **Next Steps:**
-- [Configuration Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/configuration.md) - Complete config guide
-- [API Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/api/README.md) - REST API documentation
-- [Troubleshooting](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/troubleshooting.md) - Common issues and solutions
+- [Configuration Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/configuration.md) - Complete config guide
+- [API Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/api/README.md) - REST API documentation
+- [Troubleshooting](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/troubleshooting.md) - Common issues and solutions

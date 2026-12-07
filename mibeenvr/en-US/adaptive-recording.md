@@ -1,6 +1,6 @@
 # Adaptive Recording (Motion-Aware)
 
-> For MiBeeNvr v0.15.0
+> Applies to MiBeeNvr v0.16.1
 
 In most surveillance scenes nothing happens 95% of the time — yet continuous recording still writes every frame at full bitrate. **Adaptive recording** lets the NVR drop to "timelapse-grade" sparse keyframe writing while the scene is calm, and instantly resume full-rate recording the moment activity appears, with zero frame loss at the transition. Field-tested on static scenes: **75%–98% less disk usage**, while the first frame of every event still lands in the recording.
 
@@ -28,9 +28,9 @@ Five activity signals can pull a camera back to full rate — any one of them su
 | Signal | Notes |
 |--------|-------|
 | Video spike | P-frame size deviation above `spike_factor`× baseline (the default path; works for every H.264/H.265 camera) |
-| [Audio trigger](#audio-trigger) | A loud 1-second window — breaking glass, shouting, alarms (needs G.711 audio) |
+| [Audio trigger](#audio-trigger) | A loud 1-second window — breaking glass, shouting, alarms (needs G.711 or AAC audio) |
 | [Pixel-domain gating](#pixel-domain-gating-pixgate) | "Real foreground movement" as judged by classic CV over a ~1fps sampled decode of the sub-stream — lets constant-bitrate smart-codec cameras tell motion from stillness |
-| Camera-side motion detection | With `motion_source: camera:onvif`, subscribes to the camera's ONVIF MotionAlarm events (`reason=onvif_motion`) — see the [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/onvif-guide.md) |
+| Camera-side motion detection | With `motion_source: camera:onvif`, subscribes to the camera's ONVIF MotionAlarm events (`reason=onvif_motion`) — see the [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onvif-guide.md) |
 | External semantic trigger | `POST /api/cameras/{id}/adaptive/trigger` — called by MiBeeVision when a target is detected, or by home automation, an AI backend, any external system (e.g. "person detected") |
 
 ## How This Compares in the Industry
@@ -192,7 +192,7 @@ Caveats:
 
 ## Audio Trigger
 
-Scenes that are visually static but **audibly abnormal** (intercom chatter, breaking glass) may not trip the video gate. The audio trigger decodes G.711 in pure Go and computes loudness (dBFS) over 1-second windows:
+Scenes that are visually static but **audibly abnormal** (intercom chatter, breaking glass) may not trip the video gate. The audio trigger decodes G.711 and AAC in pure Go and computes loudness (dBFS) over 1-second windows:
 
 - **Entering sparse mode additionally requires** the audio to stay quiet for `calm_threshold`
 - **Any loud window while sparse**: flushes the GOP and exits sparse immediately (`reason=audio`), back-filling `pre_capture_s` seconds of pre-trigger audio — the abnormal sound is recorded with its visual lead-in
@@ -209,7 +209,7 @@ cameras:
 
 Caveats:
 
-- Only cameras with **G.711 (µ-law / A-law)** audio — AAC/Opus have no decoder in the static build (the trigger stays inactive, logged)
+- Cameras with **G.711 (µ-law / A-law)** or **AAC (incl. HE-AAC)** audio — both decode in pure Go; Opus has no pure-Go decoder yet and such cameras keep the trigger inactive (logged)
 - **Ambient noise sets the threshold**: a camera next to a server room or a busy road may idle at -38dBFS, already above the -45 default — measure and raise per camera (e.g. -35)
 - Live audio preview and the trigger are independent; `audio_enabled` must be on (the audio path needs data)
 
@@ -230,7 +230,7 @@ curl -u admin:password -X POST \
 | `hold` | How long to stay full-rate (e.g. `"30s"`, 0–10m; default hold when omitted) |
 | `dbfs` | Optional loudness reference at trigger time (logged) |
 
-The MQTT integration's trigger-based recording ([MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/mqtt-integration.md)) uses the same path.
+The MQTT integration's trigger-based recording ([MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md)) uses the same path.
 
 ## Ambient Audio Layer
 
@@ -269,7 +269,7 @@ Two scorer enhancements since v0.13:
 | Item | Notes |
 |------|--------|
 | Codec | H.264 / H.265 cameras only (MJPEG has no compressed-domain differential signal) |
-| Audio-trigger codec | G.711 only; AAC/Opus cameras unaffected |
+| Audio-trigger codec | G.711 and AAC (pure-Go decode); Opus cameras not covered |
 | Mode changes | Take effect on recorder restart (the UI prompts; toggle the camera or restart it) |
 | Disk usage didn't drop? | Most likely `spike_factor` too small so the camera never goes sparse — check the dashboard storage trend, raise the sensitivity threshold |
 | Timelapse "wrong duration" | See [Playback Semantics](#playback-semantics) — compressed timeline is by design |
@@ -283,4 +283,4 @@ Two scorer enhancements since v0.13:
 - [Sub-Stream](sub-stream.md) — sub-stream access (prerequisite for tiered recording and pixel-domain gating)
 - [Audio](audio.md) — audio recording, monitoring, and talk-back
 - [Storage Management](storage-management.md) — per-camera storage roots, candidates, and migration
-- [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/mqtt-integration.md) — external-event triggered recording
+- [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md) — external-event triggered recording

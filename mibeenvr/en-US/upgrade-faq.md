@@ -6,6 +6,7 @@ This guide covers upgrade paths and breaking changes between MiBee NVR releases.
 
 | From → To | Status | Action required |
 |-----------|--------|-----------------|
+| **v0.15.x → v0.16.0** | 🟡 **Read: permissions, budgets and platform defaults** | Multi-user RBAC is now enforced; resource tiers change cache/buffer budgets; GB28181 catalog retirement changes platform-side channel cleanup; source builds require Go 1.27; snapshots and hub pixel gating work without FFmpeg (HEVC snapshots are slower on low-end ARM). See [v0.15.x → v0.16.0](#v015x--v0160). |
 | **v0.14.x → v0.15.0** | 🟡 **Automatic migration; verify mixed-archive playback afterward** | Database/storage upgrades are automatic; note the merge artifact-shape changes, `merge.transcode_merge` off by default, and the Home Assistant compatibility boundary. See [v0.14.x → v0.15.0](#v014x--v0150). |
 | **0.12.x → 0.13.0** | 🟡 **Read: security tightening & default changes** | Several endpoints moved behind auth; `?token=` passthrough removed; DB schema v40 (no downgrade); HLS/MJPEG/merge default changes. See [0.12.x → 0.13.0](#012x--0130). |
 | **0.11.x → 0.12.0** | 🟢 **transparent (one caveat)** | No breaking API changes; automatic incremental DB migration; GB28181 default media transport switched to TCP-passive. See [0.11.x → 0.12.0](#011x--0120). |
@@ -18,6 +19,42 @@ This guide covers upgrade paths and breaking changes between MiBee NVR releases.
 
 ---
 
+## v0.15.x → v0.16.0
+
+v0.16.0 is a feature release: multi-user roles and an audit trail, consistent backup/restore, pure-Go clip sharing with expiring links, one-click HTTPS for LAN deployments, a first-run setup wizard, tier-based resource budgets, cross-recording clips by wall-clock range, GB28181 catalog-driven channel retirement, and the first step of the FFmpeg-free path (single-frame snapshot and pixel-gate decoding). Database and storage upgrades remain automatic, but review the behavior changes below before upgrading.
+
+### 🟡 Permissions and API access
+
+- Multi-user roles and RBAC enforcement are enabled (#1257). Verify the administrator account and API keys before upgrading: callers that previously relied on unauthenticated or broadly scoped access may now receive `403`.
+- Mutating requests produce an asynchronous audit trail (#1254), and API-key callers are identified so their writes are no longer logged as anonymous (#1258). Audit storage grows with write volume — review retention if you have high-frequency automation.
+
+### 🟡 Resource budgets and defaults
+
+- Cache and buffer sizes are derived from a resource tier, and the active tier can be overridden in config (#1237, #1241, #1242, #1259). On low-end NAS / ARM devices, check that the selected tier matches your memory budget. The `tiny` tier has a CI guardrail (#1243, #1244).
+- Recording runtime gating replaces recorder restarts when a tier changes (#1274, #1275).
+
+### 🟡 GB28181 channel retirement
+
+- When a complete catalog no longer lists a camera, the platform-side channel is retired (#1304, #1305). Verify that upstream catalogs are complete before upgrading if you rely on stable channel IDs. Per-camera PTZ capability overrides are available (#1312).
+
+### 🟡 Snapshots and pixel gating without FFmpeg
+
+- Single-frame snapshots and hub-based pixel motion gating now decode in-process, with FFmpeg kept as a fallback (#1316). Installations without FFmpeg can still serve snapshots and run hub-based gates; exotic formats fall back to FFmpeg when it is installed.
+- The adaptive-recording audio trigger now covers AAC cameras (incl. HE-AAC, #1318) - previously G.711 only; Opus cameras remain unsupported.
+- Concurrent snapshot requests for the same camera share one decode behind a 1-second cache; with FFmpeg installed, HEVC cameras decode FFmpeg-first (#1319).
+- On low-end 4-core ARM boards, pure-Go HEVC snapshots are slower than H.264 ones. Coalescing and FFmpeg-first decoding mitigate this; if a snapshot request still times out in your client, configure a camera snapshot URL or keep FFmpeg installed for those cameras.
+
+### Build and deployment
+
+- Source builds require Go 1.27 (#1228).
+- **Docker**: update the image tag to `0.16.1` and recreate the container.
+- **fnOS**: upgrade through the App Center; offline package `mibee-nvr-fnos-0.16.1.fpk`, online package `mibee-nvr-fnos-online-0.16.1.fpk`.
+- **Windows / macOS**: install over the existing edition with `MiBeeNVR-Setup-v0.16.1-windows-amd64.exe` and `MiBeeNVR-v0.16.1-macOS-universal.dmg`.
+- **Bare-metal Linux**: stop, back up, replace the binary and start as usual; automatic upgrades still enforce signature checks and health-gated rollback.
+
+See the [v0.16.0 release](https://github.com/Mi-Bee-Studio/MiBeeNvr/releases/tag/v0.16.1) for the full asset list and changelog.
+
+---
 ## v0.14.x → v0.15.0
 
 v0.15.0 adds thermal/dual-spectrum temperature readouts and history, the adjustable surveillance grid and photo wall, zero-touch camera onboarding, plus OpenTelemetry tracing and OTLP log shipping. Database and storage upgrades are automatic; verify these two areas after upgrading.
@@ -88,7 +125,7 @@ The incremental migration runs automatically on first start: camera groups (v36�
 - **RTSP output supports MJPEG/JPEG** (RTP-JPEG); latest-frame snapshots for H.264/H.265 (optional FFmpeg) and MQTT snapshot triggering
 - **HMAC-signed webhook trigger endpoint**: `POST /api/trigger/webhook/{camera_id}`, Stripe-style signatures + two-way replay protection — see [Webhook Trigger Integration](webhook-integration.md)
 - **MQTT event-bus forwarding** (`mqtt.status_events`) and scheduled forced-recording windows (`{"action":"record","duration":"60s"}`)
-- **ONVIF camera-side motion detection trigger** (`motion_source: camera:onvif`) — see [ONVIF Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/onvif-guide.md)
+- **ONVIF camera-side motion detection trigger** (`motion_source: camera:onvif`) — see [ONVIF Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onvif-guide.md)
 - **Home Assistant custom integration ships with releases** (installable via HACS, mDNS auto-discovery) — see [Home Assistant Integration](home-assistant.md)
 - **Vision multi-instance routing** + push circuit breaker with automatic backoff; an AI event snapshot endpoint
 - **Timelapse MJPEG dual-mode GA** + `timelapse-merge` CLI for batch conversion + merged-history playback — see [Timelapse Recording](timelapse.md)
@@ -122,10 +159,10 @@ Starting with v0.11.0, MiBee NVR is licensed under **AGPL-3.0-only** (previously
 
 - **Just using MiBee NVR** (running it, recording cameras, watching streams — including commercially): no obligations, nothing changes for you.
 - **Redistributing a modified version**: your modified version must be released under AGPL-3.0.
-- **Building your own program on the `pkg/` extension interfaces**: covered by a [linking exception](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/LICENSE.pkg-linking-exception) — your program's license stays your choice.
+- **Building your own program on the `pkg/` extension interfaces**: covered by a [linking exception](../../LICENSE.pkg-linking-exception) — your program's license stays your choice.
 - **A separate program talking to a running NVR** over its HTTP/WebSocket APIs: never affected by the license.
 
-See [LICENSE](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/LICENSE), [NOTICE](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/NOTICE), and [CONTRIBUTING.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/CONTRIBUTING.md) for details.
+See [LICENSE](../../LICENSE), [NOTICE](../../NOTICE), and [CONTRIBUTING.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/CONTRIBUTING.md) for details.
 
 ### 🔴 Breaking: `GET /api/cameras/{id}/protocols` field names
 
@@ -143,7 +180,7 @@ The FAAD2 (GPL-2.0) WASM fallback for AAC live-preview audio was removed for lic
 
 ### 🟢 GB/T 28181 platform access (opt-in, off by default)
 
-v0.11.0 adds a GB/T 28181 platform role: SIP-capable cameras (Hikvision, Dahua, Uniview, …) register with the NVR and appear as normal cameras — with PTZ, two-way voice talk, device-side recording retrieval, alarm/catalog/mobile-position subscriptions, and cascade to an upper platform. Everything is **disabled by default**; nothing changes unless you turn it on. See the [GB/T 28181 guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/gb28181-guide.md) for setup.
+v0.11.0 adds a GB/T 28181 platform role: SIP-capable cameras (Hikvision, Dahua, Uniview, …) register with the NVR and appear as normal cameras — with PTZ, two-way voice talk, device-side recording retrieval, alarm/catalog/mobile-position subscriptions, and cascade to an upper platform. Everything is **disabled by default**; nothing changes unless you turn it on. See the [GB/T 28181 guide](gb28181.md) for setup.
 
 New config sections: `gb28181:` (platform role) and `gb28181_cascade:` (lower-platform role). New DB tables (`gb28181_devices`, `gb28181_channels`, `camera_ptz_presets`, `cascade_channels`, `gb28181_fingerprints`) are created with `CREATE TABLE IF NOT EXISTS` on first start — no migration.
 

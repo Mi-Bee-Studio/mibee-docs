@@ -1,6 +1,6 @@
 # ONVIF Auto-Discovery
 
-> For MiBeeNvr v0.15.0
+> Applies to MiBeeNvr v0.16.1
 
 MiBee NVR automatically discovers IP cameras on your local network using the ONVIF protocol and detects their encoding format (H.264 / H.265) without manual configuration.
 
@@ -78,6 +78,7 @@ curl http://192.168.1.100:80/onvif/device_service
 
 - **Wrong credentials**: Verify the ONVIF username and password (usually the same as the camera's web management interface)
 - **Protocol incompatibility**: Some older cameras have non-standard ONVIF implementations — try adding the RTSP URL manually
+- **"Auto-discover already added this device as a camera waiting for credentials"**: the device is already in the list with the "Pending Activation" badge — one entry per device. Click **Activate** to supply its credentials; to use RTSP instead, archive the pending camera first and then add it by hand. Conversely, a device that one of your hand-added RTSP / HTTP cameras already streams from is not enrolled again
 
 ### Slow Scanning
 
@@ -113,6 +114,6 @@ See the [Camera Brand Compatibility Guide](camera-guide.md) for detailed ONVIF c
 
 ## Next Steps
 
-- [Xiaomi Camera Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/en/xiaomi-setup.md) — TUTK P2P connection
+- [Xiaomi Camera Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/xiaomi-setup.md) — TUTK P2P connection
 - [SRT / RTMP Push-Stream Ingest](srt-rtmp.md) — Push-stream camera configuration
 - [Raspberry Pi Camera Integration](raspberrypi.md) — libcamera configuration

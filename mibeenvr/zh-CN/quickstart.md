@@ -50,7 +50,7 @@ docker compose --project-directory . -f deploy/docker/docker-compose.yml up -d
 
 > **注意**：无需准备配置文件！MiBee NVR 在没有配置文件的情况下启动时会自动初始化。
 
-> **在 NAS 上运行（群晖 / 威联通 / unRAID / 飞牛 / iStoreOS / 极空间）？** 请参阅[部署指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.15.0/docs/zh/deployment.md#在-nas-os-上部署)中的各平台指南——涵盖 host 网络（ONVIF 摄像头自动发现所需）、数据卷路径与端口冲突。
+> **在 NAS 上运行（群晖 / 威联通 / unRAID / 飞牛 / iStoreOS / 极空间）？** 请参阅[部署指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/deployment.md#在-nas-os-上部署)中的各平台指南——涵盖 host 网络（ONVIF 摄像头自动发现所需）、数据卷路径与端口冲突。
 
 
 
@@ -310,3 +310,13 @@ ftp 你的服务器地址 2121
 - [NAS 部署](install-nas.md) — 群晖 / 威联通 / unRAID / 飞牛
 - [ONVIF 自动发现](onvif-discovery.md) — 零配置接入摄像头
 - [录制与回放](recording-playback.md) — 录像管理
+
+## 首次启动向导
+
+v0.15 起首次登录后会弹出三步向导（可随时跳过，跳过即视为完成，不再打扰）：
+
+1. **环境检查**：显示自动判定档位（tiny/small/normal/large）、内存与 CPU，并说明默认值理由；
+2. **存储与默认值**：显示录像根目录与剩余空间，给出推荐播放协议（H.264→WebRTC/FLV、H.265→WASM、JPEG→MJPEG）与是否默认录制；
+3. **安全**：一键生成自签 HTTPS 并下载 CA 证书（见 `https.md`），也可稍后设置。
+
+对应接口：`GET /api/setup/guide` 与 `POST /api/setup/complete`（向导完成标记持久化在 `setup.completed`）。

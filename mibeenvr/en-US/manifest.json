@@ -84,6 +84,11 @@
           "slug": "hw-transcode",
           "file": "hw-transcode.md",
           "title": "Docker Hardware Transcoding Guide"
+        },
+        {
+          "slug": "https",
+          "file": "https.md",
+          "title": "HTTPS Deployment Guide"
         }
       ]
     },
@@ -134,6 +139,11 @@
           "slug": "recording-playback",
           "file": "recording-playback.md",
           "title": "Recording & Playback"
+        },
+        {
+          "slug": "clips",
+          "file": "clips.md",
+          "title": "Clip editing and share links"
         },
         {
           "slug": "adaptive-recording",
@@ -194,6 +204,16 @@
           "slug": "remote-access",
           "file": "remote-access.md",
           "title": "Remote Access"
+        },
+        {
+          "slug": "users-roles",
+          "file": "users-roles.md",
+          "title": "Users and Roles"
+        },
+        {
+          "slug": "audit",
+          "file": "audit.md",
+          "title": "Audit Log"
         }
       ]
     },
@@ -246,9 +266,19 @@
           "title": "Storage Management"
         },
         {
+          "slug": "backup-restore",
+          "file": "backup-restore.md",
+          "title": "Backup & Restore"
+        },
+        {
           "slug": "observability",
           "file": "observability.md",
           "title": "Observability Guide"
+        },
+        {
+          "slug": "diagnostics",
+          "file": "diagnostics.md",
+          "title": "Diagnostics Bundle"
         },
         {
           "slug": "performance",

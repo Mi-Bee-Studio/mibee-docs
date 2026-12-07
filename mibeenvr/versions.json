@@ -2,6 +2,9 @@
   "project": "mibeenvr",
   "versions": [
     {
+      "id": "v0.16.1"
+    },
+    {
       "id": "v0.15.0"
     },
     {
