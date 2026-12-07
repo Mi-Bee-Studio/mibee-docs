@@ -246,42 +246,9 @@ curl -u admin:password -o snapshot.jpg \
   http://localhost:9090/api/cameras/cam-xxxx/snapshot
 ```
 
-## Two-Way Audio
+## Two-Way Audio (Not Supported Yet)
 
-Two-way audio allows you to communicate through supported Xiaomi cameras. This feature is available for TUTK models only — it requires the TUTK transport, so CS2 cameras return `two-way audio requires TUTK transport` and are not supported.
-
-### Prerequisites
-
-- Browser with AudioWorklet support (Chrome, Firefox, Edge modern versions)
-- Camera with two-way audio capability
-- Network latency under 200ms for best experience
-
-### Configuration
-
-Enable two-way audio in your camera configuration:
-
-```yaml
-cameras:
-  - id: "cam-xxxx"
-    name: "Xiaomi C200 - Front"
-    protocol: "xiaomi"
-    encoding: "h264"
-    url: "xiaomi://655448418"   # xiaomi://<device DID>
-    two_way_audio_enabled: true  # Enable two-way audio
-```
-
-### Usage
-
-1. **Access Live View**: Navigate to the camera's live view page
-2. **Hold to Talk**: Click and hold the microphone button to speak
-3. **Release to Listen**: Release the button to hear audio from the camera
-
-### Technical Details
-
-- Audio codec: G.711 μ-law/A-law (8kHz sample rate)
-- Protocol: MISS protocol via CS2 P2P
-- Latency: ~100-200ms (depends on network)
-- Browser API: AudioContext, AudioWorklet for encoding
+Two-way talk for Xiaomi cameras is not currently available: before v0.16.2 the settings page offered a `two_way_audio_enabled` toggle, but that option was never wired to the backend (frontend-only) and has been removed in v0.16.2. Live audio monitoring is unaffected. TUTK-transport two-way talk may be revisited in a future release.
 
 ### Troubleshooting
 
