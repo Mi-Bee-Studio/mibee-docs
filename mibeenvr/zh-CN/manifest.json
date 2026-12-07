@@ -236,6 +236,11 @@
           "title": "升级指南"
         },
         {
+          "slug": "known-issues",
+          "file": "known-issues.md",
+          "title": "已知问题与临时解决"
+        },
+        {
           "slug": "storage-management",
           "file": "storage-management.md",
           "title": "存储管理"

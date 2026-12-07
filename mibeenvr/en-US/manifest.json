@@ -236,6 +236,11 @@
           "title": "Upgrade Guide"
         },
         {
+          "slug": "known-issues",
+          "file": "known-issues.md",
+          "title": "Known Issues & Workarounds"
+        },
+        {
           "slug": "storage-management",
           "file": "storage-management.md",
           "title": "Storage Management"
