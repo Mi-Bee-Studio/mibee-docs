@@ -57,4 +57,4 @@ Distilled from post-mortems of dead competitors — five non-negotiables:
 
 ## License
 
-AGPL-3.0-only. Source at [Mi-Bee-Studio/MiBeeBell](https://github.com/Mi-Bee-Studio/MiBeeBell).
+Dual-licensed: the default is **AGPL-3.0-only** (use, modify, self-host and redistribute freely; modified distributions must stay open). Embedding MiBeeBell or derivatives into closed-source firmware, appliances or products is reserved to the copyright holder and requires prior written approval. Source repository: [Mi-Bee-Studio/MiBeeBell](https://github.com/Mi-Bee-Studio/MiBeeBell).
