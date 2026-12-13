@@ -57,4 +57,4 @@
 
 ## License
 
-待公布——暂不开源，许可证确定后在此更新。
+AGPL-3.0-only。源码在 [Mi-Bee-Studio/MiBeeBell](https://github.com/Mi-Bee-Studio/MiBeeBell)。

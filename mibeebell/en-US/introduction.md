@@ -57,4 +57,4 @@ Distilled from post-mortems of dead competitors — five non-negotiables:
 
 ## License
 
-To be announced — not open-source for now; this section will be updated once the license is decided.
+AGPL-3.0-only. Source at [Mi-Bee-Studio/MiBeeBell](https://github.com/Mi-Bee-Studio/MiBeeBell).
