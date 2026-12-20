@@ -1,6 +1,6 @@
 {
   "lang": "zh-CN",
-  "title": "MiBeeNvr 用户手册",
+  "title": "蜂录（MiBeeNvr）用户手册",
   "sections": [
     {
       "title": "入门",
@@ -108,7 +108,7 @@
         {
           "slug": "gb28181",
           "file": "gb28181.md",
-          "title": "MiBee NVR GB/T 28181 指南"
+          "title": "蜂录 GB/T 28181 指南"
         },
         {
           "slug": "xiaomi",

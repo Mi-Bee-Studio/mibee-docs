@@ -1,12 +1,12 @@
 # 远程访问 Remote Access
 
-MiBee NVR 默认只在局域网内提供服务。本文介绍如何让 NVR 在 **外部网络(4G / 远程 WiFi / 跨地域)** 下被访问。
+蜂录默认只在局域网内提供服务。本文介绍如何让 NVR 在 **外部网络(4G / 远程 WiFi / 跨地域)** 下被访问。
 
 > **本文只覆盖最小可用配置**。每个工具的高级特性(子网路由、ACL、exit node、自建证书等)请参考对应工具的官方文档。
 
 ## 内置远程连接（即将推出）
 
-MiBee NVR 内置了加密的远程连接模式（NAT 穿透，必要时经中转自动回落），并配套手机 App 使用。该功能即将发布，届时在此补充文档——当前可先用下述自托管方案实现外网访问。
+蜂录内置了加密的远程连接模式（NAT 穿透，必要时经中转自动回落），并配套手机 App 使用。该功能即将发布，届时在此补充文档——当前可先用下述自托管方案实现外网访问。
 
 ---
 
@@ -24,7 +24,7 @@ MiBee NVR 内置了加密的远程连接模式（NAT 穿透，必要时经中转
 
 ## WebRTC 跨网访问(必读)
 
-WebRTC 默认走 **UDP**,需要 ICE 服务器(STUN/TURN)来穿越 NAT。MiBee NVR 的 WebRTC(WHEP)在默认配置下只收集 mDNS host candidate,**仅适用于局域网**。
+WebRTC 默认走 **UDP**,需要 ICE 服务器(STUN/TURN)来穿越 NAT。蜂录的 WebRTC(WHEP)在默认配置下只收集 mDNS host candidate,**仅适用于局域网**。
 
 要在外网通过 WebRTC 看视频,需要在 `mibee-nvr.yaml` 中配置 ICE 服务器:
 
