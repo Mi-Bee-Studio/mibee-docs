@@ -1,12 +1,12 @@
 # MiBee Vision 智能分析
 
-MiBee Vision 是与 MiBee NVR 配套的服务端智能分析组件：对 NVR
+MiBee Vision 是与蜂录配套的服务端智能分析组件：对 NVR
 已录制的视频做 AI 目标检测，按规则区域生成事件并写回 NVR，
 在网页端直接浏览与检索。
 
 ## 版本与获取
 
-当前公开发布的版本为 **MiBeeVision Lite（免费版）**，随 MiBee NVR 的
+当前公开发布的版本为 **MiBeeVision Lite（免费版）**，随蜂录的
 [GitHub 发布页](https://github.com/Mi-Bee-Studio/MiBeeNvr/releases)分发，
 在发布列表中找到名称以 `mibee-vision-` 开头的发行版即可下载。
 
@@ -33,7 +33,7 @@ Vision 与 NVR 在同一台机器或分机部署均可；分析在独立的设�
 
 ## 接入教程
 
-全程约十分钟，需要 **v0.12.0 及以上**版本的 MiBee NVR。
+全程约十分钟，需要 **v0.12.0 及以上**版本的蜂录。
 
 ### 1. 在 NVR 生成 API Key
 
