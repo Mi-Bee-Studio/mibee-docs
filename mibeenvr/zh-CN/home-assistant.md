@@ -1,6 +1,6 @@
 # 接入 Home Assistant
 
-> 适用于 MiBeeNvr v0.16.1+（内置 RTSP 输出、MQTT 触发与状态发布）；仓库内附带的 custom integration 自 v0.16.1+ 起提供；包含 Home Assistant 2025.12+ / 2026.x 兼容性修复性
+> 适用于 MiBeeNvr v0.17.0（内置 RTSP 输出、MQTT 触发与状态发布）；仓库内附带的 custom integration 自 v0.16.1+ 起提供；包含 Home Assistant 2025.12+ / 2026.x 兼容性修复性
 
 蜂录自带一个可选的 Home Assistant 自定义集成（方案 0：自动发现、按相机生成实体与开关）；不装它也完全可行——通过 RTSP 输出、REST API、MQTT 触发与状态发布四个能力，可以拼出完整的接入方案。本文按用途拆分路径，全部可独立启用。
 
@@ -25,13 +25,15 @@
 
 ## 方案 0：自定义集成（推荐）
 
-仓库内置一个 Home Assistant 自定义集成（[源码与实体清单](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/deploy/home-assistant/README.md)）。安装后自动发现局域网内的 NVR，并为每台相机创建：
+仓库内置一个 Home Assistant 自定义集成（[源码与实体清单](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/deploy/home-assistant/README.md)）。安装后自动发现局域网内的 NVR，并为每台相机创建：
 
 - **摄像头实体** — H.264/H.265 走 NVR 内置 RTSP 输出（HA `stream`，延迟 1–3 秒）；MJPEG/JPEG 相机走 `stream.mjpeg` 直通（HA 原生 MJPEG 摄像头）。
 - **二进制传感器 ×2** — *Connected*（连接状态）与 *Recording*（正在写录像段）。
 - **开关** — 切换相机的 `recording_enabled` 录制开关。
 
-安装（手动复制，约 1 分钟；集成位于主仓子目录，HACS 无法从主仓直接安装）：
+安装（推荐走 **HACS**）：*HACS → ⋮ → 自定义仓库* → 添加 `Mi-Bee-Studio/MiBeeNvr`（类别：*集成*）→ 下载 **MiBee NVR**——HACS 会拉取 release 里的扁平根 `mibee_nvr.zip` 资产，完成后重启 Home Assistant。
+
+手动复制（约 1 分钟）同样可用：
 
 ```bash
 git clone https://github.com/Mi-Bee-Studio/MiBeeNvr.git /tmp/mibee-nvr
@@ -100,7 +102,7 @@ camera:
 
 ## 方案 B：MQTT 触发联动（HA → NVR）
 
-运动传感器触发时让 NVR 立即录制。先在 NVR 侧配置 MQTT（详见 [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/mqtt-integration.md)）：
+运动传感器触发时让 NVR 立即录制。先在 NVR 侧配置 MQTT（详见 [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/mqtt-integration.md)）：
 
 ```yaml
 # mibee-nvr.yaml
@@ -113,7 +115,7 @@ mqtt:
   password: "mqtt_password"
 ```
 
-NVR 订阅 `mibee/trigger/{camera_id}`，支持 `record`（启动摄像头取流；是否写盘由相机「启用录制」开关决定，加 `duration` 可开限时强制录制窗口、不受开关限制）、`stop`（停止取流）与 `snapshot`（快照落盘并发布 `camera.snapshot` 事件）。HA 自动化示例（对仅直播相机建议带 `duration`，确保真正落盘，详见 [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/mqtt-integration.md)）：
+NVR 订阅 `mibee/trigger/{camera_id}`，支持 `record`（启动摄像头取流；是否写盘由相机「启用录制」开关决定，加 `duration` 可开限时强制录制窗口、不受开关限制）、`stop`（停止取流）与 `snapshot`（快照落盘并发布 `camera.snapshot` 事件）。HA 自动化示例（对仅直播相机建议带 `duration`，确保真正落盘，详见 [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/mqtt-integration.md)）：
 
 ```yaml
 automation:
@@ -133,7 +135,7 @@ automation:
 
 ### C1：MQTT 状态发布（推荐）
 
-两条发布通道（详见 [MQTT 集成 — 状态发布](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/mqtt-integration.md#状态发布)）：
+两条发布通道（详见 [MQTT 集成 — 状态发布](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/mqtt-integration.md#状态发布)）：
 
 - `{prefix}/health/{camera_id}`：健康告警（断连/冻结/恢复）。需 `mqtt.enabled: true` + `health.alerts.mqtt: true`。
 - `{prefix}/event/{topic}`：录像与摄像头事件（`segment.completed`、`camera.added`、`camera.quality`、`storage.health.changed`）。需 `mqtt.enabled: true` + `mqtt.status_events: true`。
@@ -196,6 +198,6 @@ muted: true
 
 ## 下一步
 
-- [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/mqtt-integration.md) — 触发动作与状态发布的完整参考
-- [配置参考](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/configuration.md) — `server.rtsp`、`mqtt`、`health.alerts` 等全部字段
+- [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/mqtt-integration.md) — 触发动作与状态发布的完整参考
+- [配置参考](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/configuration.md) — `server.rtsp`、`mqtt`、`health.alerts` 等全部字段
 - [API 概览](api.md) — REST 接口与鉴权说明

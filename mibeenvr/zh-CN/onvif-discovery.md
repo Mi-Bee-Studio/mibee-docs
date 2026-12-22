@@ -1,6 +1,6 @@
 # ONVIF 自动发现
 
-> 适用于 MiBeeNvr v0.16.1
+> 适用于 MiBeeNvr v0.17.0
 
 蜂录通过 ONVIF 协议自动发现局域网中的 IP 摄像头，并自动检测编码格式（H.264 / H.265）。
 
@@ -114,6 +114,6 @@ cameras:
 
 ## 下一步
 
-- [小米摄像头接入](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/xiaomi-setup.md) — TUTK P2P 连接
+- [小米摄像头接入](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/xiaomi-setup.md) — TUTK P2P 连接
 - [SRT / RTMP 推流接入](srt-rtmp.md) — 推流摄像头配置
 - [树莓派摄像头接入](raspberrypi.md) — libcamera 配置

@@ -1,19 +1,21 @@
 # Configuration Reference
 
-> Applies to MiBeeNvr v0.16.1 · default config file `mibee-nvr.yaml` (override with `-config`)
+> Applies to MiBeeNvr v0.17.0 · default config file `mibee-nvr.yaml` (override with `-config`)
 
 A single YAML file drives all of MiBee NVR. This page is a **top-level key cheat sheet**; for every field see the [full configuration reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/main/docs/en/configuration.md) in the repository.
 
 ## Ways to Change Settings
 
-There are **two entry points**; the web UI is the recommended one (persists immediately, a few fields need a restart):
+There are **two entry points**; the web UI is the recommended one (persists immediately — settings that support live reload apply in-process, and items that still need a restart are labeled in the UI):
 
 | Entry point | Good for | Notes |
 |------------|----------|-------|
-| Web UI → Settings | Most runtime options | Storage, streaming, GB28181, AI detection, recording & processing pages |
-| Edit the YAML | Bulk edits / bootstrapping | Camera list, deploy scripts; restart after editing |
+| Web UI → Settings | Most runtime options | Task-oriented groups (General, Storage & Recording, Devices & Protocols, Network Sharing & Remote, Intelligence & Alerts, Security & Administration) |
+| Edit the YAML | Bulk edits / bootstrapping | Camera list, deploy scripts; restart after editing (no file watcher) |
 
-> `mibee-nvr encrypt-config` encrypts plaintext secrets in place (see the [CLI reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/cli.md#encrypt-config-encrypt-sensitive-fields)).
+> **Live config reload**: settings saved from the web UI apply to the running service immediately (timezone, cleanup, WebDAV, transcode workers, Vision, notifications, DLNA, doorbell, RTMP/SRT/RTSP outputs, FLV, TLS, GB28181 SIP, S3 offload, merge, and more). Items still marked restart-required, as well as **hand-edited `mibee-nvr.yaml`**, take effect only after a service restart.
+
+> `mibee-nvr encrypt-config` encrypts plaintext secrets in place (see the [CLI reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/cli.md#encrypt-config-encrypt-sensitive-fields)).
 
 ## Top-Level Key Cheat Sheet
 
@@ -38,6 +40,10 @@ recording:
 
 cleanup:
   retention_days: 30         # retention in days (1–3650), auto-cleaned when expired
+
+health:
+  events_retention: "720h"   # health event retention window (default 720h / 30 days)
+  events_max_count: 10000    # max health events kept (time + count caps; oldest pruned first)
 
 merge:
   enabled: false             # periodic segment merging (8h/24h/7d/30d outputs)
@@ -94,7 +100,7 @@ cameras:
     # See the "Thermal / Dual-Spectrum Cameras" section in the camera guide.
 ```
 
-Full recipes per protocol: [ONVIF](onvif-discovery.md) · [Xiaomi](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/xiaomi-setup.md) · [SRT/RTMP](srt-rtmp.md) · [Raspberry Pi](raspberrypi.md) · [GB28181](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/gb28181-guide.md).
+Full recipes per protocol: [ONVIF](onvif-discovery.md) · [Xiaomi](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/xiaomi-setup.md) · [SRT/RTMP](srt-rtmp.md) · [Raspberry Pi](raspberrypi.md) · [GB28181](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/gb28181-guide.md).
 
 ## Common Recipes
 

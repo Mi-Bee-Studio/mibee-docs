@@ -1,18 +1,19 @@
 # Feature Overview
 
-> Applies to MiBeeNvr v0.16.1 (December 2026)
+> Applies to MiBeeNvr v0.17.0
 
 Everything MiBee NVR can do, on one page. Each section links to its dedicated guide — treat this as the map, and dive into the spots that interest you.
 
 ![Surveillance grid](images/surveillance.webp)
 
-## v0.16.0 Highlights
+## v0.17.0 Highlights
 
-- **Multi-user roles + audit trail** — role-based access is enforced; mutating requests are logged asynchronously.
-- **Pure-Go clip sharing with expiring links** — no transcode needed; clips can span multiple recordings by wall-clock range.
-- **One-click LAN HTTPS and a first-run wizard** — simpler secure deployment and onboarding.
-- **Tier-based resource budgets** — cache/buffer sizing follows the selected device tier, with an overridable config.
-- **Snapshots and hub pixel gating without FFmpeg** — decoded in-process; FFmpeg remains as a fallback for exotic formats.
+- **Live config reload** — settings saved from the web UI apply in-process: timezone, cleanup, WebDAV, transcode workers, Vision, notifications, DLNA, doorbell, RTMP / SRT / RTSP outputs, TLS, GB28181 SIP, S3 offload, merge and more. Items that still need a restart are labeled in the UI; editing YAML by hand still requires a restart.
+- **New information architecture** — the settings page is reorganized into task-oriented groups with deep links and lazy mounting; the devices page has a reworked header, search and a guided add flow; the dashboard adds an attention summary, KPI resource cards and content-first ordering; the surveillance picker manages wall layouts and saved walls in one place.
+- **Timeline experience** — day timeline and playback bar support zoom / pan and presets, AI events are drawn as a merged lane; plain wheel no longer zooms (Ctrl/⌘ + wheel does).
+- **Devices & AI** — Xiaomi cameras support Mi Home app QR login; P2P remote access adds phone QR binding and binding management; browser ONNX detections are reported back as `source=browser` duration AI events.
+- **Stability & distribution** — disk-pressure write guard with AI-processing leases, session renewal fix, health-event count cap; Japanese UI and Homebrew install (macOS / Linux).
+
 ## Camera Ingest
 
 | Ingest method | Suitable devices | Highlights |
@@ -26,7 +27,7 @@ Everything MiBee NVR can do, on one page. Each section links to its dedicated gu
 | HTTP JPEG / MJPEG | ESP32-class low-power DIY cams | Snapshot and MJPEG streams; pairs with MiBeeCam firmware |
 | Raspberry Pi cameras | USB / CSI modules | Via an RTSP service (rpi-cam) |
 
-Zero-config discovery: ONVIF WS-Discovery scanning + mDNS/DNS-SD service advertisement + UDP broadcast responder — open the web UI in your LAN and both the NVR and cameras show up. The NVR also adds **zero-touch camera onboarding**: a temporary alias reaches cameras still on their factory-default subnet, ONVIF or Hikvision ISAPI rewrites their network settings, and serial matching relocates and enrolls them. It needs Linux `CAP_NET_ADMIN`, one broadcast domain, and camera HTTP port 80. The feature is off by default; see [Zero-Touch Camera Onboarding](#zero-touch-camera-onboarding) and the [dedicated guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onboarding.md).
+Zero-config discovery: ONVIF WS-Discovery scanning + mDNS/DNS-SD service advertisement + UDP broadcast responder — open the web UI in your LAN and both the NVR and cameras show up. The NVR also adds **zero-touch camera onboarding**: a temporary alias reaches cameras still on their factory-default subnet, ONVIF or Hikvision ISAPI rewrites their network settings, and serial matching relocates and enrolls them. It needs Linux `CAP_NET_ADMIN`, one broadcast domain, and camera HTTP port 80. The feature is off by default; see [Zero-Touch Camera Onboarding](#zero-touch-camera-onboarding) and the [dedicated guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/onboarding.md).
 
 ## Live Viewing
 
@@ -50,7 +51,7 @@ Zero-config discovery: ONVIF WS-Discovery scanning + mDNS/DNS-SD service adverti
 - **[Adaptive recording](adaptive-recording.md)**: drop to timelapse-grade sparse writing while the scene is calm; activity, abnormal sounds or external triggers instantly restore full rate — 75%–98% less disk on static scenes, first frame of every event captured. v0.13 adds **tiered recording + pixel-domain gating**: smart-encoder cameras (static ~0.5fps / 5MP VBR) get a 24/7 sub-stream baseline with on-demand main-stream capture, refined by ~1fps classic-CV sampling — no camera-side cooperation required
 - **Audio-triggered recording**: abnormal sounds (breaking glass, shouting) trigger full-rate recording with pre-trigger audio back-fill (G.711 cameras)
 - **Instant snapshots**: latest-frame H.264 / H.265 snapshots (optional FFmpeg acceleration), triggerable via MQTT / webhook
-- **Continuous playback timeline**: double-buffered seamless segment chaining (no black flashes) + a full-day VOD timeline — scrub across recordings and gaps in one drag
+- **Continuous playback timeline**: double-buffered seamless segment chaining (no black flashes) + a full-day VOD timeline — scrub across recordings and gaps in one drag; zoom / pan the day timeline and playback bar to inspect short events
 - **Rolling merge**: segments merged into larger files by policy, streaming with a 1MB buffer — memory-flat
 - **Retention**: per-camera retention days + disk watermark cleanup; AI-flagged recordings are protected from cleanup; optional **activity-aware cleanup** — at the watermark, the calmest segments go first, keeping more eventful footage on the same disk
 - **Activity retrieval**: every segment carries a compressed-domain motion score and flags — filter the library by motion / static / scene-cut or a minimum score, and toggle an **activity heat** timeline (green = calm → red = active)
@@ -76,10 +77,11 @@ SIP cameras/platforms REGISTER directly to the NVR and appear as regular cameras
 ## Smart Features
 
 - **Browser-side AI detection**: ONNX Runtime Web (WebGPU → WASM SIMD fallback) runs YOLO11 inference in your browser — zero server load, works even on aging NVR hardware
+- **Browser AI event reporting**: detections are aggregated per camera and class into duration AI events (`source=browser`), tagged with a "Browser AI" badge and a source filter on the dashboard AI Events tab and playback timeline — see the [AI tuning guide](ai-detection.md)
 - **ROI zones**: draw the doorway / hallway / gate; only targets inside the zone raise events. Confidence, frame-skip and class filters all tunable (see the [AI tuning guide](ai-detection.md))
 - **MiBeeVision integration**: optional external AI backend (as of v0.13: multi-instance routing via `vision.instances` + push circuit-breaker with automatic back-off) — the NVR pushes recording segments and re-pushes missed ones after reconnects; AI event snapshot endpoint. The official **MiBeeVision Lite** binary is distributed free through the release hub ([Lite v0.1.0](https://github.com/mickeyzzc/releases/releases/tag/mibee-vision-v0.1.0); independent version line, single camera, CPU inference, Linux x86_64/ARM64) — no self-built AI backend required
-- **Camera-side motion detection**: ONVIF MotionAlarm events serve directly as a recording trigger (`motion_source: camera:onvif`, see the [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onvif-guide.md)) — detection work is offloaded to the camera, zero decode cost on the NVR
-- **Thermal / dual-spectrum cameras**: a thermal channel records continuously as its own camera entry (AI-analysis push skipped by default); pair visible and thermal channels with `spectrum_group` for side-by-side viewing, override the main-stream profile to pick the thermal channel, and get automatic labels on GB28181 catalog entries carrying PhotoelectricImagingType. Spot probes, max/min temperature chips, hover readouts, over-threshold highlighting, and minute-level temperature-history playback are included; device temperature alarms drive linked recording plus an evidence snapshot (both the ONVIF RadiometryAlarm and GB alarm NOTIFY paths). See the [camera guide](camera-guide.md#thermal--dual-spectrum-cameras) and [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/onvif-guide.md)
+- **Camera-side motion detection**: ONVIF MotionAlarm events serve directly as a recording trigger (`motion_source: camera:onvif`, see the [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/onvif-guide.md)) — detection work is offloaded to the camera, zero decode cost on the NVR
+- **Thermal / dual-spectrum cameras**: a thermal channel records continuously as its own camera entry (AI-analysis push skipped by default); pair visible and thermal channels with `spectrum_group` for side-by-side viewing, override the main-stream profile to pick the thermal channel, and get automatic labels on GB28181 catalog entries carrying PhotoelectricImagingType. Spot probes, max/min temperature chips, hover readouts, over-threshold highlighting, and minute-level temperature-history playback are included; device temperature alarms drive linked recording plus an evidence snapshot (both the ONVIF RadiometryAlarm and GB alarm NOTIFY paths). See the [camera guide](camera-guide.md#thermal--dual-spectrum-cameras) and [ONVIF guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/onvif-guide.md)
 - **Health monitoring**: multi-level camera health checks, auto-remediation, blacklisting, IP-drift self-healing (re-discovers cameras by ONVIF serial number)
 - **SSE live events**: camera status, health events and segment completion stream to the UI in real time
 
@@ -122,17 +124,18 @@ SIP cameras/platforms REGISTER directly to the NVR and appear as regular cameras
 | Prebuilt binaries | amd64 / arm64 / armv7 from GitHub Releases |
 | Desktop app | Windows / macOS single-file installers ([desktop guide](desktop.md)): tray / menu-bar helper, localhost no-auth — feature-identical to the server |
 | Bare-metal auto-update | ed25519 signature verification on release artifacts + automatic rollback on failed health gates; one-click Web upgrade with history (`update.auto_apply` off by default) |
-| Docker | `ghcr.io/mi-bee-studio/mibeenvr` + Aliyun mirror (fast pulls in CN), multi-arch manifest |
+| Docker | `ghcr.io/mi-bee-studio/mibee-nvr` + Aliyun mirror (fast pulls in CN), multi-arch manifest |
+| Homebrew | macOS / Linux: `brew tap Mi-Bee-Studio/tap && brew install mibee-nvr` (add `--cask` for the desktop app), see [Homebrew Install](install-homebrew.md) |
 | NAS app stores | fnOS (offline + online packages), Synology, QNAP, Zspace, unRAID, iStoreOS, zSpace |
 | systemd / bare | One static binary + one YAML file — that's the whole footprint |
 
 ## Web UI
 
-- Modern Svelte 5 SPA, **English / 中文**, light & dark themes, installable PWA
+- Modern Svelte 5 SPA, **English / 中文 / Русский / 日本語**, light & dark themes, installable PWA
 - Setup wizard (3 minutes to first recording), surveillance grid (header "Smooth / HD" sub-stream toggle), recording library (activity filters + heat timeline), timelapse, dashboard, health page, stats page
 - **Camera groups**: drag cards into groups, reorder and rename; the camera picker filters by group and selects a whole group in one click
 - **Adjustable surveillance grid + photo wall**: the default 4 tiles stay; the picker can raise the preview count to 6/9/12/16 (tiers clamp to the server's HLS preview budget, editable under Settings → Streaming). Above 4 tiles a photo-wall layout is available with several arrangement templates — the enlarged tile anchored top-left/top-right/bottom-left/bottom-right/center, plus two- and three-tile variants (small tiles dense-pack the rest; featured tiles can rotate). In HD mode above 4 tiles only the featured tiles ride the main stream, the rest stay on the sub-stream
-- **Dashboard with four tabs**: storage trend (per-camera usage + stacked daily-write chart with a clickable legend), health history, transcoding history, AI events (shown when an external AI backend is configured)
+- **Dashboard**: attention summary and KPI resource cards (CPU / memory / storage / network) → camera status list → four tabs: storage trend (stacked daily-write chart with a clickable legend), health history, transcoding history, AI events (shown when MiBeeVision or browser AI detection is enabled); plus remote access, resource tier and system health cards
 - **Per-camera flow diagnosis**: expand any camera in the dashboard's camera-status list into a flow tree (source → hub → recording / live viewing / health checks / relays / sub-stream), color-coded at a glance — green = active, gray = idle, orange = trouble (e.g. marked recording but no frames inflow), red = heavy frame drops; includes plain-language health-score factor breakdown and this camera's storage usage
 - Fully responsive — the phone browser gets the complete experience, not a stripped one
 
@@ -151,6 +154,8 @@ timeline
     v0.11 : GB/T 28181 : Continuous playback timeline : LAN discovery : Adaptive recording : On-demand sub-streams : Per-camera storage
     v0.13 : Object-storage cold archive : Tiered recording + pixel gating : Desktop app : Bare-metal auto-update : I/O budgeting
     v0.15 : Thermal and dual-spectrum : Temperature readouts and history : Surveillance grid and photo wall : Zero-touch onboarding : OpenTelemetry
+    v0.16 : Roles and audit : Clip sharing : One-click HTTPS : Resource tiers : Management UI
+    v0.17 : Config hot reload : New IA : Timeline zoom and event lane : Xiaomi QR login : QR binding
 ```
 
 ## Zero-Touch Camera Onboarding

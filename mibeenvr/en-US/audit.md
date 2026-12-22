@@ -4,8 +4,8 @@ Since v0.15, the NVR records **write operations** into the `audit_log` table, so
 
 ## What is recorded
 
-- Every non-GET/HEAD/OPTIONS API request (failed logins count too: a 401 lands a `denied` entry);
-- Each entry carries: UTC timestamp, actor (login username; API-key requests are identified by key), role (the real role: admin / operator / viewer), method, path, result (`success` / `denied` / `error`), client IP.
+- Every non-GET/HEAD/OPTIONS API request (failed logins included: a 401 lands as `denied`);
+- Fields: UTC timestamp, actor (BasicAuth username; session-token requests as `session`), role (the authenticated role — RBAC since v0.15), method, path, result (`success` / `denied` / `error`), client IP.
 
 **Not recorded**: request bodies, query strings (to avoid `?token=` leaks), or response bodies.
 
@@ -24,7 +24,7 @@ curl -u admin:password 'http://<NVR address>:9090/api/audit?actor=family&action=
 curl -u admin:password -o audit.csv 'http://<NVR address>:9090/api/audit/export.csv?limit=5000'
 ```
 
-Returns JSON: `{ "entries": [...], "count": N }`; each entry has `id, ts, actor, role, action, target, result, ip, detail`.
+The JSON response is `{ "entries": [...], "count": N }`; each entry carries `id, ts, actor, role, action, target, result, ip, detail`.
 
 ## Writes and retention
 
@@ -34,5 +34,9 @@ Returns JSON: `{ "entries": [...], "count": N }`; each entry has `id, ts, actor,
 
 ## Notes
 
-- Writes issued by browser sessions are audited too; requests rejected by RBAC land as `denied` and are retrievable in the panel via the result filter.
-- Audit is after-the-fact forensics, not access control — enforcement lives in the RBAC middleware (see [Users and Roles](users-roles.md)).
+- Multi-user roles and RBAC are enforced since v0.15 — see [Users and Roles](users-roles.md). The `role` field records the authenticated role, and a write rejected by RBAC is stored with `result=denied`.
+- Auditing is retrospective; the RBAC middleware makes the allow/deny decision before the handler runs.
+
+## Not the same thing as "model decision audit"
+
+Some competing products (e.g. OpenNVR) use "audit" to mean **model decision auditing** — recording which model weight fingerprint produced each alert. MiBee NVR's audit log is a different dimension: **who changed what NVR configuration, and when** (the `/api/audit` endpoint above). Same word, different things — don't conflate the two when comparing products.

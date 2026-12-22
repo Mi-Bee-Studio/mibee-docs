@@ -32,6 +32,8 @@ MiBee NVR provides comprehensive support for Xiaomi cloud cameras through the CS
 | **Mijia** | `chuangmi.camera.v2` | TUTK | ✅ Full | Basic indoor camera (legacy) |
 
 **Important**: Both CS2 and TUTK protocol cameras are now supported. TUTK models use the legacy protocol via `internal/tutk/`. Two-way audio is available for TUTK models only (CS2 models are blocked because two-way audio requires the TUTK transport).
+
+**Newer models (not yet supported)**: Xiaomi Smart Camera C500 / C500 Pro, Xiaomi Camera 4 series (incl. zoom editions) and other recent models use the next-generation MTP P2P protocol, which the current version does not support yet — after Mi Home sign-in these devices cannot be fetched or connected; that is expected, not a malfunction, and support is planned. As a stopgap, bridge them to RTSP with the community go2rtc solution, then add them as a manual RTSP camera in the NVR.
 ## Configuration
 
 ### Basic Configuration
@@ -64,7 +66,7 @@ cameras:
 | `token` | Yes | string | - | Xiaomi passToken |
 | `region` | No | string | "cn" | Region code (cn, sg, de, etc.) |
 
-> The `xiaomi:` section has no on/off switch — integration is active whenever credentials are configured. LAN auto-discovery is controlled by the top-level [`auto_discover`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/configuration.md) setting and is separate from Xiaomi-account discovery (the Web UI scan panel).
+> The `xiaomi:` section has no on/off switch — integration is active whenever credentials are configured. LAN auto-discovery is controlled by the top-level [`auto_discover`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/configuration.md) setting and is separate from Xiaomi-account discovery (the Web UI scan panel).
 
 ### Camera Configuration Options
 
@@ -107,7 +109,7 @@ cameras:
 
 > Xiaomi integration has no dedicated timeout/retry/concurrency options; connection behavior is managed by
 > the transport layer (CS2/TUTK), and unhealthy streams are handled by the camera-level
-> `frame_watchdog_timeout` and `health_overrides` (see [configuration.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/configuration.md)).
+> `frame_watchdog_timeout` and `health_overrides` (see [configuration.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/configuration.md)).
 > For snapshots/timelapse use the `timelapse:` section (see [timelapse.md](timelapse.md)) — there are no
 > `snapshot_interval` / `motion_detection` / `push_notifications` keys: the NVR itself does not perform motion
 > detection; alerting comes from AI-backend events.
@@ -122,7 +124,7 @@ cameras:
 
 3. **Xiaomi Discovery**: Expand the "Xiaomi Device Discovery" section
 
-4. **Authenticate**: Enter your Xiaomi account credentials and click "Sign In"
+4. **Authenticate**: Two options — "Sign in with password" (account credentials) or "Scan QR code" (show the QR and confirm in the Mi Home app: Profile → Scan; no password typed)
 
 5. **Select Devices**: Browse the discovered devices and select cameras you want to add
 
@@ -139,7 +141,7 @@ cameras:
 Use the API to get authentication credentials programmatically:
 
 ```bash
-# Authenticate with Xiaomi cloud
+# Authenticate with Xiaomi cloud (password flow)
 curl -X POST http://localhost:9090/api/xiaomi/auth \
   -H "Content-Type: application/json" \
   -d '{"username": "your-email@example.com", "password": "your-password"}'

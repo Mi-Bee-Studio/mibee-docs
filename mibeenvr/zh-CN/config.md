@@ -1,19 +1,21 @@
 # 配置参考
 
-> 适用于 MiBeeNvr v0.16.1 · 配置文件默认为 `mibee-nvr.yaml`（可用 `-config` 指定）
+> 适用于 MiBeeNvr v0.17.0 · 配置文件默认为 `mibee-nvr.yaml`（可用 `-config` 指定）
 
 蜂录的全部行为由一个 YAML 文件驱动。本页是**顶层键速查**；每个键的完整字段说明见仓库中的[完整配置参考](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/main/docs/zh/configuration.md)。
 
 ## 修改方式
 
-配置有**两个入口**，Web UI 是推荐方式（改完即存盘、少数字段需重启生效）：
+配置有**两个入口**，Web UI 是推荐方式（改完即存盘；支持热重载的设置立即生效，需重启的项目会在界面标注）：
 
 | 入口 | 适用 | 说明 |
 |------|------|------|
-| Web UI → 设置 | 大部分运行参数 | 存储路径、直播、GB28181、AI 检测、录像与处理等分页 |
-| 编辑 YAML | 批量 / 初始化 | 摄像头列表、部署脚本等；改完需重启 |
+| Web UI → 设置 | 大部分运行参数 | 按任务分组的导航（通用、存储与录制、设备与协议、网络分享与远程、智能与告警、安全与管理） |
+| 编辑 YAML | 批量 / 初始化 | 摄像头列表、部署脚本等；改完需重启（没有文件监听） |
 
-> 用 `mibee-nvr encrypt-config` 可把配置里的明文密码就地加密（见 [CLI 手册](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/cli.md#encrypt-config-加密敏感字段)）。
+> **配置热重载**：通过 Web 界面保存的设置会即时应用到正在运行的服务（时区、清理、WebDAV、转码 worker、Vision、通知、DLNA、门铃、RTMP/SRT/RTSP 输出、FLV、TLS、GB28181 SIP、S3 卸载、合并等）；仍标注需重启的项，以及**手动编辑 `mibee-nvr.yaml`**，都需要重启服务后生效。
+
+> 用 `mibee-nvr encrypt-config` 可把配置里的明文密码就地加密（见 [CLI 手册](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/cli.md#encrypt-config-加密敏感字段)）。
 
 ## 顶层键速查
 
@@ -38,6 +40,10 @@ recording:
 
 cleanup:
   retention_days: 30         # 录像保留天数（1–3650），到期自动清理
+
+health:
+  events_retention: "720h"   # 健康事件保留时长（默认 720h / 30 天）
+  events_max_count: 10000    # 健康事件保留条数上限（时间 + 条数双上限，超出裁掉最旧）
 
 merge:
   enabled: false             # 周期性片段合并（8h/24h/7d/30d 产物）
@@ -93,7 +99,7 @@ cameras:
     # 见《摄像头指南》「热成像 / 双光谱摄像头」一节。
 ```
 
-各接入协议的完整写法见对应文档：[ONVIF](onvif-discovery.md) · [小米](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/xiaomi-setup.md) · [SRT/RTMP](srt-rtmp.md) · [树莓派](raspberrypi.md) · [GB28181](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/gb28181-guide.md)。
+各接入协议的完整写法见对应文档：[ONVIF](onvif-discovery.md) · [小米](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/xiaomi-setup.md) · [SRT/RTMP](srt-rtmp.md) · [树莓派](raspberrypi.md) · [GB28181](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/gb28181-guide.md)。
 
 ## 常见组合示例
 

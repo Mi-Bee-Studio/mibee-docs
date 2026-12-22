@@ -1,6 +1,6 @@
 # Home Assistant Integration
 
-> Applies to MiBeeNvr v0.16.1+ (built-in RTSP output, MQTT triggers and status publishing); the bundled custom integration ships with v0.16.1+; includes compatibility fixes for Home Assistant 2025.12+ / 2026.x
+> Applies to MiBeeNvr v0.17.0 (built-in RTSP output, MQTT triggers and status publishing); the bundled custom integration ships with v0.16.1+; includes compatibility fixes for Home Assistant 2025.12+ / 2026.x
 
 MiBee NVR ships an optional Home Assistant custom integration (Option 0: discovery plus per-camera entities and switches); skipping it is equally viable — the RTSP output, REST API, MQTT trigger, and status publishing capabilities combine into a complete setup. This guide splits the paths by purpose — each can be enabled independently.
 
@@ -8,7 +8,7 @@ MiBee NVR ships an optional Home Assistant custom integration (Option 0: discove
 
 | Purpose | Path | Dependencies |
 |---------|------|--------------|
-| All-in-one (discovery + entities + switch) | Bundled custom integration (Option 0) | Manual copy install |
+| All-in-one (discovery + entities + switch) | Bundled custom integration (Option 0) | HACS install (or manual copy) |
 | View (H.264/H.265 cameras) | RTSP output + Generic Camera | None (HA native) |
 | View (MJPEG/JPEG cameras) | `stream.mjpeg` + MJPEG Camera | None (HA native) |
 | Trigger (HA → NVR) | MQTT trigger | MQTT broker |
@@ -25,13 +25,15 @@ The simplest combination is "RTSP for viewing + MQTT trigger + MQTT state" — H
 
 ## Option 0: Bundled Custom Integration (recommended)
 
-The repository ships a Home Assistant custom integration ([source and entity list](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/deploy/home-assistant/README.md)). Once installed it discovers NVRs on the LAN automatically and creates, per camera:
+The repository ships a Home Assistant custom integration ([source and entity list](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/deploy/home-assistant/README.md)). Once installed it discovers NVRs on the LAN automatically and creates, per camera:
 
 - **Camera entity** — H.264/H.265 via the NVR's built-in RTSP output (HA `stream`, 1–3 s latency); MJPEG/JPEG cameras via the `stream.mjpeg` passthrough (HA-native MJPEG camera).
 - **Binary sensors ×2** — *Connected* (connectivity) and *Recording* (segment writer active).
 - **Switch** — toggles the camera's `recording_enabled` flag.
 
-Install (manual copy, ~1 minute; the integration lives in a subdirectory of the main repository, so HACS cannot install it from there):
+Install via **HACS** (recommended): *HACS → ⋮ → Custom repositories* → add `Mi-Bee-Studio/MiBeeNvr` (category: *Integration*) → download **MiBee NVR** — HACS fetches the flat-root `mibee_nvr.zip` asset from the releases. Restart Home Assistant afterwards.
+
+Manual copy (~1 minute) also works:
 
 ```bash
 git clone https://github.com/Mi-Bee-Studio/MiBeeNvr.git /tmp/mibee-nvr
@@ -100,7 +102,7 @@ For a static thumbnail add `still_image_url: "http://.../api/cameras/{id}/latest
 
 ## Option B: MQTT Trigger (HA → NVR)
 
-Have the NVR start recording the moment a motion sensor fires. Configure MQTT on the NVR side first (see [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md)):
+Have the NVR start recording the moment a motion sensor fires. Configure MQTT on the NVR side first (see [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/mqtt-integration.md)):
 
 ```yaml
 # mibee-nvr.yaml
@@ -113,7 +115,7 @@ mqtt:
   password: "mqtt_password"
 ```
 
-The NVR subscribes to `mibee/trigger/{camera_id}` and supports `record` (start the camera; whether segments are written follows the camera's `recording_enabled` toggle — add a `duration` to open a timed forced-recording window that ignores the toggle), `stop` (stop recording), and `snapshot` (persist a snapshot and publish a `camera.snapshot` event). HA automation example (prefer `duration` on live-only cameras so motion actually lands on disk — see [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md)):
+The NVR subscribes to `mibee/trigger/{camera_id}` and supports `record` (start the camera; whether segments are written follows the camera's `recording_enabled` toggle — add a `duration` to open a timed forced-recording window that ignores the toggle), `stop` (stop recording), and `snapshot` (persist a snapshot and publish a `camera.snapshot` event). HA automation example (prefer `duration` on live-only cameras so motion actually lands on disk — see [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/mqtt-integration.md)):
 
 ```yaml
 automation:
@@ -133,7 +135,7 @@ automation:
 
 ### C1: MQTT Status Publishing (recommended)
 
-Two publishing channels (see [MQTT Integration — Status Publishing](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md#status-publishing)):
+Two publishing channels (see [MQTT Integration — Status Publishing](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/mqtt-integration.md#status-publishing)):
 
 - `{prefix}/health/{camera_id}`: health alerts (connection lost/freeze/restored). Requires `mqtt.enabled: true` plus `health.alerts.mqtt: true`.
 - `{prefix}/event/{topic}`: recording and camera events (`segment.completed`, `camera.added`, `camera.quality`, `storage.health.changed`). Requires `mqtt.enabled: true` plus `mqtt.status_events: true`.
@@ -196,6 +198,6 @@ The card runs an embedded go2rtc to convert RTSP→WebRTC (it does not consume t
 
 ## Next Steps
 
-- [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md) — full reference for triggers and status publishing
-- [Configuration Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/configuration.md) — all fields including `server.rtsp`, `mqtt`, `health.alerts`
+- [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/mqtt-integration.md) — full reference for triggers and status publishing
+- [Configuration Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/configuration.md) — all fields including `server.rtsp`, `mqtt`, `health.alerts`
 - [API Overview](api.md) — REST endpoints and authentication
