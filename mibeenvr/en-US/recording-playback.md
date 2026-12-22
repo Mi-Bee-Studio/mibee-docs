@@ -1,6 +1,6 @@
 # Recording & Playback
 
-> Applies to MiBeeNvr v0.16.1
+> Applies to MiBeeNvr v0.17.0
 
 MiBee NVR captures camera video streams as MP4 segments and saves them to disk. A built-in web interface lets you browse, search, and download recordings.
 
@@ -57,7 +57,7 @@ Tuning knobs, the audio trigger, the ambient-audio layer and activity retrieval 
 
 - **By days**: `max_days: 30` keeps the most recent 30 days
 - **By disk**: monitors disk usage and deletes the oldest segments first
-- **Manual**: delete individual segments from the web UI, or bulk-clean by date / orphan files with [`mibee-nvr cleanup`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/cli.md#cleanup-recording-cleanup)
+- **Manual**: delete individual segments from the web UI, or bulk-clean by date / orphan files with [`mibee-nvr cleanup`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/cli.md#cleanup-recording-cleanup)
 
 ## Web UI Playback
 
@@ -76,8 +76,9 @@ The Recordings page defaults to a per-camera timeline of the day's coverage, wit
 
 - **Track fill**: that time range has recordings; tracks use three legend types — **Video**, **Timelapse samples** (sparse raw timelapse segments), and **Timelapse** (merged timelapse footage)
 - **Timelapse bar playback**: click a merged timelapse bar to play it directly
-- **AI markers**: hover to see the event summary (category, target, hit count); click to jump to that moment
+- **AI markers & lane**: AI events are overlaid as markers, and duration events are drawn as a merged lane below the track; hover for the event summary (category, target, hit count, source) and click to jump to that moment
 - **now indicator**: the current time position
+- **Zoom & pan**: Ctrl/⌘+wheel zooms around the pointer (plain wheel keeps scrolling the page; trackpad pinch works too); presets **24h / 6h / 1h / 15m / 5m**, the **+ / −** buttons and the overview strip (shown while zoomed) move the window. Shift+wheel, Shift+drag, middle-button drag, or the left/right arrow keys on a focused timeline (Shift = fine step) pans; double-click the scale resets to the whole day. At 2h or closer, tooltips include seconds.
 
 ### List View
 
@@ -89,7 +90,7 @@ Switch to **List** for a paginated table showing camera, format (MP4 (HEVC) / JP
 
 ### Playback Detail
 
-Click **View** in the list to open the playback page: seek by dragging the progress bar, change playback speed, take snapshots, and download the file:
+Click **View** in the list to open the playback page: seek by dragging the progress bar, change playback speed, take snapshots, and download the file. The playback timeline has its own zoom controls (**24h / 1h / 15m / 5m / 1m**); while zoomed it pages forward with the playhead, and double-clicking the scale returns to the auto-fit window:
 
 ![Playback](images/playback.webp)
 
@@ -236,7 +237,7 @@ curl -u admin:password -X POST \
   -d '{"source": "automation", "hold": "30s"}'
 ```
 
-See [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md).
+See [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/mqtt-integration.md).
 
 ## FAQ
 

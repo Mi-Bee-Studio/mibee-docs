@@ -71,6 +71,11 @@
           "title": "Linux Native Packages (deb / rpm)"
         },
         {
+          "slug": "install-homebrew",
+          "file": "install-homebrew.md",
+          "title": "Homebrew Install (macOS / Linux)"
+        },
+        {
           "slug": "install-docker",
           "file": "install-docker.md",
           "title": "Docker Deployment"

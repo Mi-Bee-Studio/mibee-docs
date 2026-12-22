@@ -50,7 +50,7 @@ Open http://localhost:9090 in your browser.
 
 > **Note**: No config preparation needed! MiBee NVR auto-initializes when started without a config file.
 
-> **Running on a NAS (Synology / QNAP / unRAID / fnOS / iStoreOS / 极空间)?** See the per-platform guides in the [Deployment Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/deployment.md#deploying-on-a-nas-os) — they cover host networking (required for ONVIF camera auto-discovery), volume paths, and port conflicts.
+> **Running on a NAS (Synology / QNAP / unRAID / fnOS / iStoreOS / 极空间)?** See the per-platform guides in the [Deployment Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/deployment.md#deploying-on-a-nas-os) — they cover host networking (required for ONVIF camera auto-discovery), volume paths, and port conflicts.
 
 
 
@@ -71,6 +71,8 @@ To store recordings on an external drive or a different directory, edit `docker-
 > **Important**: The right side of the volume mount (`:data`) and `NVR_DATA_DIR` must always match.
 > If the container fails to start or keeps restarting, check that the host directory exists and is
 > writable by the configured UID/GID (default: 1000:1000).
+
+> **On macOS / Linux you can also install via Homebrew**: `brew tap Mi-Bee-Studio/tap && brew install mibee-nvr` (add `--cask` for the macOS desktop app) — see [Homebrew Install](install-homebrew.md).
 
 ### Option 3: One-click Install Script
 

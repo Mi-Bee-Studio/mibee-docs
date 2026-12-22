@@ -1,6 +1,6 @@
 # 录制与回放
 
-> 适用于 MiBeeNvr v0.16.1
+> 适用于 MiBeeNvr v0.17.0
 
 蜂录将摄像头视频流录制为 MP4 片段并保存到磁盘，提供 Web 界面用于回放、搜索和下载录像。
 
@@ -57,7 +57,7 @@ cleanup:
 
 - **按天数**：`max_days: 30` 保留最近 30 天
 - **按磁盘**：监控磁盘使用量，自动清理最旧的片段
-- **手动**：在 Web UI 中手动删除片段，或用 [`mibee-nvr cleanup`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/cli.md#cleanup-录像清理) 按日期 / 孤儿文件批量清理
+- **手动**：在 Web UI 中手动删除片段，或用 [`mibee-nvr cleanup`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/cli.md#cleanup-录像清理) 按日期 / 孤儿文件批量清理
 
 ## Web UI 回放
 
@@ -76,8 +76,9 @@ cleanup:
 
 - **轨道填充**：该时间段有录像；轨道内容按图例分三类——**视频**、**延时采样**（稀疏采样的原始延时段）、**延时录像**（已合并的延时片段）
 - **延时条播放**：已合并的延时录像条带点击即可直接播放
-- **AI 标记**：悬停可查看事件摘要（类别、目标、出现次数），点击可跳转到对应时刻
+- **AI 标记与泳道**：AI 事件以标记叠加，持续型事件在轨道下方以合并区间呈现；悬停可查看事件摘要（类别、目标、出现次数、来源），点击可跳转到对应时刻
 - **now 指示**：当前时间位置
+- **缩放与平移**：Ctrl/⌘+滚轮以指针位置为中心缩放（普通滚轮不拦截页面滚动；触控板双指捏合同样可缩放）；**24h / 6h / 1h / 15m / 5m** 预设、**+ / −** 按钮和缩略条（缩放后出现）可移动窗口。Shift+滚轮、Shift+拖拽、中键拖拽或聚焦时间轴后的左右方向键（Shift=微调）平移；双击刻度复位到全天。缩放到 2 小时以内时，悬停提示会显示秒。
 
 ### 列表视图
 
@@ -89,7 +90,7 @@ cleanup:
 
 ### 回放详情
 
-在列表中点击「查看」进入回放页：播放器支持拖动进度条定位、倍速、快照，页面还提供下载与元数据信息：
+在列表中点击「查看」进入回放页：播放器支持拖动进度条定位、倍速、快照，页面还提供下载与元数据信息。回放时间轴有独立的缩放控件（**24h / 1h / 15m / 5m / 1m**）；缩放后播放头越过右边缘时会自动翻页，双击刻度复位为自动适应窗口：
 
 ![录像回放](images/playback.webp)
 
@@ -235,7 +236,7 @@ curl -u admin:password -X POST \
   -d '{"source": "automation", "hold": "30s"}'
 ```
 
-MQTT 集成见 [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/mqtt-integration.md)。
+MQTT 集成见 [MQTT 集成](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/mqtt-integration.md)。
 
 ## 常见问题
 

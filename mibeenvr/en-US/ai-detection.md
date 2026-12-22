@@ -21,6 +21,14 @@ Additionally, **per-camera overrides**: each camera can have its own confidence 
 
 ![AI Detection settings panel](images/settings-ai.webp)
 
+### Detections become AI events
+
+Browser-side boxes are only drawn on the browser canvas; with global AI enabled, continuous detections on the surveillance grid, playback and live pages are aggregated per **camera + class** into **duration events** and reported back to the NVR (`source=browser`):
+
+- a class must be seen in 2 consecutive inference cycles to count as an appearance; an event closes after about 4 seconds without the target, and a continuously present target is split into 5-minute segments;
+- stored events appear on **Dashboard → AI Events** and on the playback timeline with a distinct "Browser AI" badge, a source filter, and jump-to-recording-moment links;
+- they follow the same retention policy as other AI/recording events (no separate retention rule); duplicate reports for the same appearance from multiple tabs are merged idempotently by start time.
+
 ### Adaptive throttle (automatic, no config needed)
 
 Inference runs in a Web Worker. When the running average inference time exceeds 80ms (typical for RPi-class WASM SIMD), the system automatically raises frameSkip (monotonic — never lowers on its own, capped at 10) to keep the page responsive. The log (dev builds only) shows `throttling frameSkip X→Y`.
@@ -149,8 +157,8 @@ curl -u admin:PASSWORD http://localhost:9090/api/ai/models
 
 ## Related
 
-- [Known issue: logit explosion causing wall-to-wall person:100% false positives](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/known-issues/ai-logit-false-positives.md)
-- [Known issue: ONNX model loading gzip-trailer](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/known-issues/ai-onnx-gzip-trailer.md)
+- [Known issue: logit explosion causing wall-to-wall person:100% false positives](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/known-issues/ai-logit-false-positives.md)
+- [Known issue: ONNX model loading gzip-trailer](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/known-issues/ai-onnx-gzip-trailer.md)
 - Architecture: AI inference is entirely browser-side (`web/src/lib/ai-detection/`); the backend only stores config and model files
 
 ## Browser inference runtime (fetched on demand)

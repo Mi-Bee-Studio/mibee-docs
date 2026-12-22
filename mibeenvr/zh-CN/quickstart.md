@@ -50,7 +50,7 @@ docker compose --project-directory . -f deploy/docker/docker-compose.yml up -d
 
 > **注意**：无需准备配置文件！蜂录在没有配置文件的情况下启动时会自动初始化。
 
-> **在 NAS 上运行（群晖 / 威联通 / unRAID / 飞牛 / iStoreOS / 极空间）？** 请参阅[部署指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/deployment.md#在-nas-os-上部署)中的各平台指南——涵盖 host 网络（ONVIF 摄像头自动发现所需）、数据卷路径与端口冲突。
+> **在 NAS 上运行（群晖 / 威联通 / unRAID / 飞牛 / iStoreOS / 极空间）？** 请参阅[部署指南](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/deployment.md#在-nas-os-上部署)中的各平台指南——涵盖 host 网络（ONVIF 摄像头自动发现所需）、数据卷路径与端口冲突。
 
 
 
@@ -70,6 +70,8 @@ docker compose --project-directory . -f deploy/docker/docker-compose.yml up -d
 
 > **重要**：卷挂载的右侧（`:data`）和 `NVR_DATA_DIR` 必须始终一致。
 > 如果容器无法启动或不断重启，请检查宿主机目录是否存在，以及配置的 UID/GID（默认 1000:1000）是否有写入权限。
+
+> **macOS / Linux 也可以用 Homebrew 安装**：`brew tap Mi-Bee-Studio/tap && brew install mibee-nvr`（macOS 桌面应用加 `--cask`），详见 [Homebrew 安装](install-homebrew.md)。
 
 ### 方式三：一键安装脚本
 

@@ -5,7 +5,7 @@
 ## 记录范围
 
 - 所有非 GET/HEAD/OPTIONS 的 API 请求（登录失败也算：401 会落一条 `denied`）；
-- 每条记录包含：时间（UTC）、操作者（登录用户名；API Key 请求按 Key 标识）、角色（真实角色：admin / operator / viewer）、方法、路径、结果（`success` / `denied` / `error`）、客户端 IP。
+- 每条记录包含：时间（UTC）、操作者（BasicAuth 用户名；会话请求记为 `session`）、角色（认证用户的真实角色——v0.15 起启用 RBAC）、方法、路径、结果（`success` / `denied` / `error`）、客户端 IP。
 
 **不记录**：请求体、查询字符串（避免 `?token=` 泄漏）、响应体。
 
@@ -34,5 +34,9 @@ curl -u admin:密码 -o audit.csv 'http://<NVR地址>:9090/api/audit/export.csv?
 
 ## 注意
 
-- 浏览器会话发出的写操作同样落审计；被 RBAC 拒绝的请求以 `denied` 记录，可在面板中按结果筛选直接检索。
-- 审计是「事后追溯」，不是「访问控制」——权限强制由 RBAC 中间件负责（见[用户与角色](users-roles.md)）。
+- `role` 记录认证用户的真实角色（v0.15 起启用 RBAC，见[用户与角色](users-roles.md)）；被 RBAC 拦截的写操作以 `result=denied` 落库。
+- 审计是「事后追溯」，不是「访问控制」——放行/拦截由 RBAC 中间件在进入 handler 前决定。
+
+## 与「模型决策审计」的区别
+
+部分同类产品（如 OpenNVR）宣传的「审计（audit）」指**模型决策审计**——记录哪次告警由哪个模型权重指纹产生。蜂录的操作审计是另一个维度：**谁在什么时候对 NVR 改了什么配置**（即本文的 `/api/audit`）。两者同名不同物，选型对比时请勿混为一谈。

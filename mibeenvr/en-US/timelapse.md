@@ -161,6 +161,8 @@ CLI tool for reclaiming historical accumulation:
 mibee-nvr repair prune-intermediate-mp4 --camera=cam-id --before=2026-07-01 --execute
 ```
 
+Periodic-merge outputs themselves follow `cleanup.retention_days`: each cleanup sweep deletes completed `timelapse_merges` rows whose merge window ended more than N days ago together with their `.mp4` output file under `<storage root>/periodic-merge/` (a missing file does not block removing the stale row, and paths outside the storage root are never touched). Outputs can still be removed manually earlier via `DELETE /api/timelapse/merges/{id}`.
+
 ## Dual-Mode Timelapse
 
 Dual-mode timelapse allows any RTSP camera to generate timelapse recordings without additional hardware requirements.
@@ -548,7 +550,7 @@ PUT /api/cameras/camera-id
 
 ## Related Documentation
 
-- [Configuration Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/configuration.md)
+- [Configuration Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/configuration.md)
 - [Camera Guide](camera-guide.md)
-- [API Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/api/README.md)
-- [Troubleshooting](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/troubleshooting.md)
+- [API Reference](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/api/README.md)
+- [Troubleshooting](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/troubleshooting.md)

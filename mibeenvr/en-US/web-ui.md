@@ -1,8 +1,8 @@
 # Web UI Tour
 
-> Applies to MiBeeNvr v0.16.1 (December 2026)
+> Applies to MiBeeNvr v0.17.0
 
-The MiBee NVR web interface is organized into five top-level pages plus the single-camera live page. This page is a feature cheat sheet; step-by-step configuration lives in the dedicated guides.
+The MiBee NVR web interface is organized into five top-level pages (Surveillance, Devices, Recordings, Dashboard, Settings) plus the single-camera live page and the playback detail page. This page is a feature cheat sheet; step-by-step configuration lives in the dedicated guides.
 
 ![Surveillance grid](images/surveillance.webp)
 
@@ -10,14 +10,20 @@ The MiBee NVR web interface is organized into five top-level pages plus the sing
 
 The default page after login — a live multi-camera grid:
 
-- **Grid layout**: the "Configure" button opens the **camera picker** to choose which cameras to show (4 by default, with 6/9/12/16 tiers); tiers above the server HLS budget are greyed out until you raise the HLS preview budget under Settings → Streaming (applies after restart)
-- **Header quality switch**: a **Smooth / HD** toggle for the whole grid — "Smooth" rides the camera's [sub-stream](sub-stream.md) (default), slashing bandwidth and decode load when viewing many cameras at once; cameras without one silently fall back to the main stream
+- **Header controls**: the **Smooth / HD** quality toggle for the whole grid, **Configure** (opens the camera picker), and photo-wall settings on the right; "Smooth" rides the camera's [sub-stream](sub-stream.md) (default), and cameras without one silently fall back to the main stream
 - **Per tile**: camera name, live badge, playback protocol (WebCodecs / MJPEG, etc.), and a **health score**
 - **Tile controls**: unmute (cameras with audio) and fullscreen
 - **AI overlay**: with [browser-side AI detection](ai-detection.md) enabled, detection boxes draw directly on the feed
 - **Click a tile** to open that camera's live page
 
-The picker is built for larger fleets: a **search box** filters by name / group; the **Online only** toggle hides offline cameras by default (already-selected offline ones stay visible so you can deselect them); cameras are organized into per-group sections with counts, and **Add group** fills the remaining grid slots with that group's cameras in order. The selected-chips strip shows pick order, each removable with ×.
+The **camera picker** (opened from Configure) manages the surveillance wall by group:
+
+- The top shows the selected-tile chips (numbered in order, removable with ×) and a "drag a tile to reorder" hint
+- **Camera selection**: a search box filters by name / group; **Online only** hides offline cameras by default (selected offline cameras stay visible so you can deselect them); cameras are organized into [group](#devices) sections with counts, and **Add group** fills the remaining grid slots with that group's cameras in order
+- **Display & photo wall**: preview count (4 / 6 / 9 / 12 / 16 — tiers clamped by the device budget; greyed-out tiers require raising the HLS preview budget under Settings → Streaming, which applies immediately), photo wall and rotation (available above 4 tiles)
+- **Layout storage**: layouts can live in browser cache (per device) or the NVR database (shared across devices); up to 3 "saved walls" can be stored and restored at any time
+
+![Camera picker](images/surveillance-picker.webp)
 
 ### Photo wall
 
@@ -31,14 +37,20 @@ In HD mode above 4 previews, only featured tiles use the main stream; the rest s
 
 > H.265 cameras play in the browser via WASM decoding — no HTTPS or plugins needed; see [Streaming Protocol Selection](streaming.md).
 
-## Cameras
+## Devices
 
-Full camera lifecycle management:
+Full device lifecycle management (the page is titled "Device Management"):
+
+![Device Management](images/cameras.webp)
+
+- **Header**: active / archived device counts, with a **search box** (name, group or address), a view switch, and **+ Add Device** on the right
+- **Add Device**: the menu offers **Scan Devices** (ONVIF / Xiaomi auto-discovery), **Add manually** and **New Group**; adding runs a guided flow — step 1 picks the connection type, step 2 asks only for the fields that protocol needs (name, protocol, group, encoding, recording mode, …), step 3 finishes
+- **Filters**: Active Devices / Archived tabs, category chips (All / Cameras / Thermal / Pickups) and group filters
 
 | Action | Description |
 |---------|-------------|
 | Scan Devices | ONVIF / Xiaomi auto-discovery, see [ONVIF Auto-Discovery](onvif-discovery.md) |
-| + Add Camera | manually add a camera of any protocol |
+| Add manually | guided add for any protocol (RTSP, HTTP JPEG, ONVIF, Xiaomi, SRT/WHIP/RTMP ingest, GB28181) |
 | Start/Stop switch | temporarily disable / re-enable a camera (config and recordings kept) |
 | Restart | disconnect and reconnect the camera |
 | Live | open the live page |
@@ -70,29 +82,44 @@ The edit form is organized into collapsible sections; beyond basic access settin
 
 The search-and-playback center with three views:
 
-- **Timeline** (default): one track per camera for the day, AI events overlaid as markers and timelapse samples / merged timelapse segments drawn as bars (click a timelapse bar to play); click / drag to position playback
+- **Timeline** (default): one track per camera for the day, AI events overlaid as markers and a merged lane, timelapse samples / merged timelapse segments drawn as bars (click a timelapse bar to play); click / drag to position playback. Ctrl/⌘ + wheel zoom, Shift / middle-drag pan, presets and the overview strip make short events easier to inspect — see [Recording & Playback](recording-playback.md#timeline-view)
 - **List**: segment details (format, duration, size, merge status) with multi-select delete
 - **Timelapse**: dedicated timelapse view
 
-The toolbar filters by type (video / timelapse / MJPEG), camera, **AI detection** (person / vehicle), **activity** (motion / static / scene-cut, plus a minimum activity score), and keyword search. See [Recording & Playback](recording-playback.md).
+The top offers a calendar (recording counts per day), type filters (Video / Timelapse / MJPEG / Audio / AI markers), camera, **AI detection** (person / vehicle), **activity** (motion / static / scene-cut, plus a minimum activity score), and keyword search. See [Recording & Playback](recording-playback.md).
+
+![Recordings timeline](images/recordings.webp)
 
 ## Dashboard
 
-Operations at a glance, organized into four tabs:
+Operations at a glance, ordered by content priority:
 
-- **Storage trend** (default): a stacked daily-write chart per camera (custom SVG) — **the legend doubles as a camera selector** (click to isolate / toggle / click again to restore), each bar independently sorted by that day's write volume, hover a segment for the day's breakdown, one click flips the sort direction; the "Camera Status" card below shows **segment count and storage usage per row** (sortable headers), plus a per-camera storage card (usage, segments, share bar)
-- **Health history**: camera health-event timeline
-- **Transcoding history**: transcode job log
-- **AI Events**: detection events pushed by the server-side AI backend (MiBeeVision integration) — filter by camera and event type (zone entry / line crossing / loitering / object detected); each event can **jump to the matching recording moment**. Visible only when an external AI backend is configured
+- **Attention summary & KPI resource cards**: the top flags devices needing attention (e.g. "N devices offline"); the system-status card below shows CPU, memory, total storage, network rates and cumulative traffic
+- **Camera Status**: each row shows health state, segment count, storage usage and health score (sortable headers, plus a **Problems only** filter); expand a row for the link-diagnosis tree
+- **Tabs**: **Storage trend** (default): a stacked daily-write chart per camera (custom SVG) — **the legend doubles as a camera selector** (click to isolate / toggle / click again to restore), each bar independently sorted by that day's write volume, hover a segment for the day's breakdown, one click flips the sort direction; plus a per-camera storage card. **Health history**: camera health-event timeline. **Transcoding history**: transcode job log. **AI Events**: detection events from both the server-side MiBeeVision integration and the browser-side ONNX detector (the latter carries a distinct "Browser AI" badge) — filter by camera, event type and source; each event can **jump to the matching recording moment**. Visible when MiBeeVision is configured or browser AI detection is enabled
+- **Other cards**: remote-access link status and log, browser AI detection hint, resource tier (CPU concurrency / cache / memory budgets), and system health with an anonymous performance-sampling switch
+
+![Dashboard](images/dashboard.webp)
 
 > Each row of the camera-status card expands into a **link-diagnosis tree** (capture source → hub → recording / live consumers / health / relay / sub-stream) — green = active, gray = idle, orange = anomalous, red = heavy frame loss. See [Observability](observability.md).
 
 ## Settings
 
-Nine pages: **General** (timezone / port / frontend prefs), **Storage** (root path, [candidate volumes & migration](storage-management.md)), **Camera Access**, **Streaming**, **GB28181**, **AI Detection** (browser-side detection + MiBeeVision integration + per-camera config), **Recording & Processing** (incl. [activity-aware cleanup](adaptive-recording.md#activity-scores--retrieval)), **Advanced**, **About**.
+Settings uses a task-oriented grouped navigation (6 groups, 15 pages) with deep links (e.g. `#/settings/ai`) and lazy mounting:
 
+| Group | Pages |
+|-------|-------|
+| **General** | General (timezone, Web UI port, frontend preferences, self-signed HTTPS), About |
+| **Storage & Recording** | Storage (recording location, cleanup policy, WebDAV, S3 object storage), Recording & Processing (merge policy, transcoding) |
+| **Devices & Protocols** | Camera Access (auto-discovery), GB28181, Doorbell |
+| **Network, Sharing & Remote** | Streaming (RTMP / SRT / RTSP outputs, HLS preview budget), Remote Access (P2P and phone QR binding), DLNA |
+| **Intelligence & Alerts** | AI Detection (browser-side detection + MiBeeVision integration + per-camera config), Notifications |
+| **Security & Administration** | Users & Roles, Audit Log, Backup & Restore |
+
+![Settings](images/settings-overview.webp)
+
+- **Live config reload**: settings saved from the web UI apply in-process — timezone, cleanup, WebDAV, transcode workers, Vision, notifications, DLNA, doorbell, RTMP / SRT / RTSP outputs, FLV, TLS, GB28181 SIP, S3 offload, merge and more; items that still need a restart are labeled in the UI (e.g. storage location, Web UI port). **Hand-edited `mibee-nvr.yaml` still requires a restart** (no file watcher)
 - The "A new version is available" badge on the nav signals an upgrade (see the [Upgrade Guide](upgrade-faq.md))
-- Most settings apply immediately; a few (like the storage path) need a restart
 
 ## Live Page (Single Camera)
 
@@ -108,7 +135,7 @@ Opened from the grid or a camera card at `#/live/{id}`:
 ## Interface Preferences
 
 - **Theme**: light / dark / follow system (toggle top-right)
-- **Language**: 中文 / English (toggle top-right, applies instantly)
+- **Language**: 中文 / English / Русский / 日本語 (toggle top-right, applies instantly)
 - **PWA**: installable as a standalone app on desktop / phone home screens; the UI opens offline
 
 ## Next Steps

@@ -32,6 +32,8 @@
 | **米家** | `chuangmi.camera.v2` | TUTK | ✅ 完全 | 基础室内摄像头（旧款） |
 
 **重要提示**：现在同时支持 CS2 和 TUTK 协议摄像头。TUTK 旧款型号通过 `internal/tutk/` 使用旧版协议。双工音频功能仅适用于 TUTK 型号（CS2 型号不支持，因为双工音频需要 TUTK 传输）。
+
+**新款型号（暂不支持）**：小米智能摄像机 C500 / C500 Pro、小米摄像机 4 系列（含变焦版）等较新款采用新一代 MTP P2P 协议，当前版本暂不支持——米家账号登录后这类设备获取不到 / 无法连接属预期现象而非故障，支持已列入计划。临时接入可用社区 go2rtc 桥接方案将其转为 RTSP 流后，在 NVR 中手动添加。
 ## 配置
 
 ### 基本配置
@@ -64,7 +66,7 @@ cameras:
 | `token` | 是 | string | - | 小米 passToken |
 | `region` | 否 | string | "cn" | 区域代码（cn、sg、de 等） |
 
-> `xiaomi:` 段没有开关字段 —— 只要配置了凭据即启用。局域网设备自动发现由顶层 [`auto_discover`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/configuration.md) 控制，与小米账户发现（Web UI 扫描面板）是两回事。
+> `xiaomi:` 段没有开关字段 —— 只要配置了凭据即启用。局域网设备自动发现由顶层 [`auto_discover`](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/configuration.md) 控制，与小米账户发现（Web UI 扫描面板）是两回事。
 
 ### 摄像头配置选项
 
@@ -106,7 +108,7 @@ cameras:
 ```
 
 > 小米接入没有独立的超时/重试/并发配置项；连接行为由传输层（CS2/TUTK）内部管理，异常流由摄像头级
-> `frame_watchdog_timeout` 与 `health_overrides`（见 [configuration.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/configuration.md)）接管。
+> `frame_watchdog_timeout` 与 `health_overrides`（见 [configuration.md](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/configuration.md)）接管。
 > 抓拍/延时摄影用 `timelapse:` 段（见 [timelapse.md](timelapse.md)），不存在 `snapshot_interval` /
 > `motion_detection` / `push_notifications` 之类的键 —— NVR 本身不做移动侦测，警报类能力由 AI 后端事件提供。
 
@@ -120,7 +122,7 @@ cameras:
 
 3. **小米设备发现**：展开"小米设备发现"部分
 
-4. **身份验证**：输入小米账户凭据，点击"登录"
+4. **身份验证**：两种方式任选——「密码登录」输入小米账户凭据；「扫码登录」显示二维码后用米家 App（我的 → 扫一扫）扫码确认，无需输入密码
 
 5. **选择设备**：浏览已发现的设备，选择要添加的摄像头
 
@@ -137,7 +139,7 @@ cameras:
 使用 API 以编程方式获取身份验证凭据：
 
 ```bash
-# 小米云身份验证
+# 小米云身份验证（密码流）
 curl -X POST http://localhost:9090/api/xiaomi/auth \
   -H "Content-Type: application/json" \
   -d '{"username": "your-email@example.com", "password": "your-password"}'

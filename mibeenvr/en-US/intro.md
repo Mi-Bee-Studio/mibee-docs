@@ -1,10 +1,10 @@
 # Product Introduction
 
-> Chinese name: **蜂录** (Fēng Lù).
-
-> Applies to MiBeeNvr v0.16.1
+> Applies to MiBeeNvr v0.17.0
 
 MiBee NVR is a lightweight, self-hosted Network Video Recorder written in Go. It captures IP camera video streams as MP4 segments and saves them to disk, providing a modern web interface for live viewing, camera management, and recorded footage access.
+
+> Chinese name: **蜂录** (Fēng Lù).
 
 ![Surveillance grid](images/surveillance.webp)
 
@@ -83,4 +83,4 @@ MiBee Nvr v0.11.0 is released under the **AGPL-3.0** open-source license.
 - **Video tutorials**: [YouTube series · 3 episodes so far](video-tutorials.md) — from a blank machine to your first camera feed
 - **GitHub Issues**: [MiBeeNvr Issues](https://github.com/Mi-Bee-Studio/MiBeeNvr/issues)
 - **Discussions**: [MiBeeNvr Discussions](https://github.com/Mi-Bee-Studio/MiBeeNvr/discussions)
-- **Upgrade Guide**: [Upgrade Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/upgrade-guide.md)
+- **Upgrade Guide**: [Upgrade Guide](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/upgrade-guide.md)

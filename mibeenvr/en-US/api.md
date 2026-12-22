@@ -1,6 +1,6 @@
 # API Overview
 
-> Applies to MiBeeNvr v0.16.1 · full endpoint docs live in the repo at [docs/en/api/](https://github.com/Mi-Bee-Studio/MiBeeNvr/tree/main/docs/en/api)
+> Applies to MiBeeNvr v0.17.0 · full endpoint docs live in the repo at [docs/en/api/](https://github.com/Mi-Bee-Studio/MiBeeNvr/tree/main/docs/en/api)
 
 Everything MiBee NVR does is drivable over its REST API (the web UI itself is a consumer of it), plus an SSE event stream. This page is an auth + core-endpoint cheat sheet.
 
@@ -15,7 +15,7 @@ Everything MiBee NVR does is drivable over its REST API (the web UI itself is a 
 
 Order: public routes → Bearer API key → BasicAuth → everything returns `503 SETUP_REQUIRED` until a password is configured.
 
-**API key management**: Settings → AI Detection → MiBeeVision integration (or `POST /api/settings/api-keys`). Keys are shown once at creation, can be revoked individually, and **generation/revocation takes effect immediately** — no restart.
+**API key management**: Settings → AI Detection → MiBeeVision integration (or `POST /api/settings/api-keys`). Keys are shown once at creation, can be revoked individually or bulk-cleaned (`POST /api/settings/api-keys/cleanup` removes revoked keys and never-used keys not referenced by a consumer instance), and **changes take effect immediately** — no restart.
 
 ```bash
 # create a key
@@ -37,23 +37,49 @@ curl -H "Authorization: Bearer mbv_xxx" http://localhost:9090/api/recordings
 | `POST /api/trigger/webhook/{camera_id}` | Webhook trigger (public rate-limited group; the HMAC signature is the credential — see below) |
 | `GET /models/{filename}` | Browser-side AI model files |
 
-> As of v0.13, recording downloads (`/api/recordings/{id}/download`, `/api/recordings/{id}/merged`, timelapse merge download), playback, `GET /api/events`, and `GET /api/health/cameras` moved from anonymous into the authenticated group (browsers carry credentials transparently via the `?token=` session token or cookie); the legacy base64 `?token=` passthrough was removed. See [Authentication · v0.13 auth scope changes](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/api/authentication.md).
+> As of v0.13, recording downloads (`/api/recordings/{id}/download`, `/api/recordings/{id}/merged`, timelapse merge download), playback, `GET /api/events`, and `GET /api/health/cameras` moved from anonymous into the authenticated group (browsers carry credentials transparently via the `?token=` session token or cookie); the legacy base64 `?token=` passthrough was removed. See [Authentication · v0.13 auth scope changes](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/api/authentication.md).
 
 ## Core Endpoint Groups
 
 | Group | Endpoints | Notes |
 |-------|-----------|-------|
 | Cameras | `GET/POST /api/cameras`, `GET/PUT/DELETE /api/cameras/{id}`, `POST /api/cameras/{id}/adaptive/trigger`, `PUT/GET /api/cameras/{id}/storage-root` | camera CRUD, adaptive-recording external trigger, per-camera storage root |
-| PTZ | `POST /api/cameras/{id}/ptz/move`, `POST /api/cameras/{id}/ptz/stop`, `GET /api/cameras/{id}/ptz/status`, `GET/POST /api/cameras/{id}/ptz/presets`, `POST /api/cameras/{id}/ptz/presets/{token}/goto` | unified pan/tilt/zoom control (shared by ONVIF / Xiaomi / GB28181 channels; vector semantics and per-protocol differences: see the PTZ chapter in [Xiaomi Setup](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/xiaomi-setup.md)) |
+| PTZ | `POST /api/cameras/{id}/ptz/move`, `POST /api/cameras/{id}/ptz/stop`, `GET /api/cameras/{id}/ptz/status`, `GET/POST /api/cameras/{id}/ptz/presets`, `POST /api/cameras/{id}/ptz/presets/{token}/goto` | unified pan/tilt/zoom control (shared by ONVIF / Xiaomi / GB28181 channels; vector semantics and per-protocol differences: see the PTZ chapter in [Xiaomi Setup](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/xiaomi-setup.md)) |
 | Live streams | `GET /api/cameras/{id}/stream.flv`, HLS / WebRTC / MJPEG endpoints | pull streams (FLV needs BasicAuth) |
 | Recordings | `GET /api/recordings` | list / filter / paginate |
 | Playback | `GET /api/cameras/{id}/playback/playlist.m3u8` | per-recording playback |
-| AI events | `POST /api/ai/events`, `GET /api/ai/events`, `GET /api/ai/events/{id}`, `GET /api/ai/events/{id}/snapshot` | write from external AI backends (Bearer), query stats; event snapshot images |
+| AI events | `POST /api/ai/events`, `POST /api/ai/events/{id}/end`, `POST /api/ai/events/browser`, `GET /api/ai/events`, `GET /api/ai/events/{id}`, `GET /api/ai/events/{id}/snapshot` | write from external AI backends (Bearer), query stats; browser-side detection feedback (session auth, source=browser); event snapshot images |
 | Triggers | `POST /api/trigger/webhook/{camera_id}` | HMAC-signed webhook trigger for record / stop / snapshot (full docs: [Webhook Integration](webhook-integration.md)) |
-| Settings | `GET/PUT /api/settings`, `POST /api/settings/api-keys` | runtime config and keys |
+| Settings | `GET/PUT /api/settings`, `POST /api/settings/api-keys`, `POST /api/settings/api-keys/cleanup` | runtime config and keys |
 | Storage | `GET /api/storage`, `GET/POST/DELETE /api/storage/candidates`, `POST /api/storage/migrate` | storage stats, candidate volumes, batch migration ([Storage Management](storage-management.md)) |
 | GB28181 | `/api/gb28181/*` | devices / channels / PTZ / playback |
 | System | `GET /api/version`, `GET /api/capabilities`, `GET /api/stats` | version / capabilities / stats |
+
+## Duration AI Events
+
+An AI event is a point in time by default (`created_at` = server receive time).
+Writers that know how long something lasted can record a span instead:
+
+```bash
+# open the event when the detection starts (started_at optional, defaults to now)
+curl -X POST -H "Authorization: Bearer mbv_…" -H "Content-Type: application/json" \
+  -d '{"camera_id":"cam-1","event_type":"motion","started_at":"2026-12-08T10:00:01+08:00"}' \
+  "http://localhost:9090/api/ai/events"            # → {"id":7142,"status":"stored"}
+
+# close it when the detection ends (body optional, ended_at defaults to now)
+curl -X POST -H "Authorization: Bearer mbv_…" -d '{"ended_at":"2026-12-08T10:00:46+08:00"}' \
+  "http://localhost:9090/api/ai/events/7142/end"
+```
+
+- `started_at` / `ended_at` are RFC3339; `started_at` is stored as `created_at`
+  (normalized to UTC, millisecond precision)
+- A complete event can be posted in one call with both `started_at` and
+  `ended_at`; `ended_at` without `started_at`, or an end before the start,
+  returns 400
+- Calling `/end` again overwrites the end, so a writer can extend an ongoing
+  event; API-key auth, like creation
+- Reads return `ended_at` (omitted for point events); the recording timelines
+  draw duration events as a translucent span from start to end
 
 ## AI Event Snapshots
 
@@ -107,7 +133,7 @@ The payload is nested — business fields live inside `Data` (including `recordi
 data: {"Topic":"segment.completed","Data":{ ... }}
 ```
 
-> Events are also available via [MQTT](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md) for home-automation integrations.
+> Events are also available via [MQTT](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/mqtt-integration.md) for home-automation integrations.
 
 ## Full Documentation
 
@@ -117,6 +143,6 @@ Request/response fields and error codes per group live in the repo:
 
 ## Next Steps
 
-- [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/en/mqtt-integration.md) — events for home automation
+- [MQTT Integration](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/en/mqtt-integration.md) — events for home automation
 - [WebDAV / FTP](webdav-ftp.md) — file-level access to recordings
 - [CLI Reference](cli.md) — command-line administration

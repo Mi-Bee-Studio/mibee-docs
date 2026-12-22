@@ -4,9 +4,25 @@
 
 > **本文只覆盖最小可用配置**。每个工具的高级特性(子网路由、ACL、exit node、自建证书等)请参考对应工具的官方文档。
 
-## 内置远程连接（即将推出）
+## 内置 P2P 远程访问
 
-蜂录内置了加密的远程连接模式（NAT 穿透，必要时经中转自动回落），并配套手机 App 使用。该功能即将发布，届时在此补充文档——当前可先用下述自托管方案实现外网访问。
+蜂录内置 P2P 设备客户端：主动外拨到可用的信令/中继服务（无需入站端口），通过端到端加密通道转发 Web UI / API。该功能可选，需要信令部署与设备凭据——在 `p2p:` 配置节或 P2P 设置面板中配置。设备侧模型、配置项与重连行为见 [内嵌 P2P 远程访问](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/architecture/p2p.md)。
+
+### 手机扫码绑定 NVR
+
+在 Web 控制台进入 **设置 → 远程访问**，P2P 面板顶部的「手机扫码绑定」卡片用于把蜂探 App 账号绑定到这台 NVR（需管理员身份）：
+
+![手机扫码绑定](images/p2p-bind-card.webp)
+
+1. 打开蜂探 App → **远程** → **扫码绑定 NVR**，扫描卡片上的二维码；
+2. App 会自动校验唯一绑定关系与名额（默认最多绑定 3 个账号；首次扫码后，当前 App 账号成为首位绑定账号）；
+3. 绑定列表显示「NVR 账号 / App 账号」，可按行 **解绑**；换绑须先在 NVR 上解绑释放名额，之后该 NVR 账号才能被其它 App 账号绑定。
+
+- 二维码携带本机设备标识与当前管理员账号的签名授权，**5 分钟有效**；过期或需要换码时点「刷新二维码」（旧码立即失效）。
+- 平台暂不可达时卡片会给出提示，二维码仍可用于首次绑定。
+- 二维码即授权凭据，请勿截图外传。
+
+如果没有自建或可用的 P2P 信令/中继部署，下面的自托管方案仍是最简单的选择。
 
 ---
 
@@ -56,7 +72,7 @@ streaming:
 ```yaml
 services:
   mibee-nvr:
-    image: ghcr.io/mi-bee-studio/mibeenvr:latest
+    image: ghcr.io/mi-bee-studio/mibee-nvr:latest
     volumes:
       - ./data:/data
     network_mode: "service:tailscale"   # 关键:共享 tailscale 的网络栈
@@ -96,7 +112,7 @@ volumes:
 ```yaml
 services:
   mibee-nvr:
-    image: ghcr.io/mi-bee-studio/mibeenvr:latest
+    image: ghcr.io/mi-bee-studio/mibee-nvr:latest
     volumes:
       - ./data:/data
     ports:

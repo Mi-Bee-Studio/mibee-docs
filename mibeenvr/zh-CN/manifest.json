@@ -71,6 +71,11 @@
           "title": "Linux 原生软件包（deb / rpm）"
         },
         {
+          "slug": "install-homebrew",
+          "file": "install-homebrew.md",
+          "title": "Homebrew 安装（macOS / Linux）"
+        },
+        {
           "slug": "install-docker",
           "file": "install-docker.md",
           "title": "Docker 部署"

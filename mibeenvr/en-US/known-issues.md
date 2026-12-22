@@ -2,13 +2,27 @@
 
 This page collects known issues from the **last 3 major version lines** together with workarounds you can apply right away — no need to wait for the next release. See the [Upgrade Guide](upgrade-faq.md) before upgrading.
 
+
 > **Maintenance rule**: this page only keeps entries for the last 3 major version lines. Whenever a new major version ships, drop the oldest line's section and add one for the new line (e.g. when v0.17.0 ships → remove the v0.14 section, add a v0.17 section). Entries marked "fixed in vX.Y.Z" roll off together with their version line.
 
-Currently covering: **v0.16 (v0.16.0 – v0.16.2, latest) · v0.15 (v0.15.0) · v0.14 (v0.14.0 – v0.14.1)**
+Currently covering: **v0.17 (v0.17.0, latest) · v0.16 (v0.16.0 – v0.16.3) · v0.15 (v0.15.0)**
 
 ---
 
-## v0.16 line (v0.16.0 – v0.16.2)
+## v0.17 line (v0.17.0)
+
+### Slow HEVC snapshots on low-end ARM
+
+- **Affected**: v0.17.0 (low-end ARM devices). Browser HEVC snapshots take about 1.5 s/frame and can hit the client's 3–5 s timeout; concurrent snapshots are not coalesced with singleflight.
+- **Workaround**: the 1-second snapshot cache helps with repeated requests, and the FFmpeg path is preferred when FFmpeg is present; configure a snapshot URL for the camera if needed, or keep FFmpeg.
+
+### Persistent auth failures after a Docker-edition upgrade
+
+- **Symptom**: an individual fnOS user reported persistent "auth failed" after upgrading the Docker edition; reinstalling as the native edition was the workaround (single report, root cause under diagnosis).
+- **Workaround**: clear the browser site cache once and sign in again (a stale SPA service worker can keep the upgraded page on an old session); make sure the access path is right (the desktop icon goes through the fnOS gateway, or connect directly on <address>:9090). If it still fails, please report where it appears (web login vs camera streaming) plus logs so we can diagnose.
+- **Fix**: pending diagnosis.
+
+## v0.16 line (v0.16.0 – v0.16.3)
 
 ### Editing the Web UI port in Settings does not take effect
 
@@ -50,16 +64,16 @@ Currently covering: **v0.16 (v0.16.0 – v0.16.2, latest) · v0.15 (v0.15.0) · 
 - **If you don't want to touch the camera**: watching live in a browser needs no switch — the web UI ships an H.265 software decoder and picks playback protocols automatically; to feed H.264-only downstream devices, edit the camera → push targets → set the transcode policy to "Auto" (transcodes to H.264 in real time on push); to play existing recordings on legacy devices, use Settings → Transcoding to convert them in the background.
 
 
-### Daily timelapse spans 08:00 → next-day 08:00 instead of a full day
+### Timezone off by 8 hours: timelapse windows start 08:00 / recording folder names don't match the clock
 
-- **Affected**: all versions. Merge windows align to midnight **in the selected timezone**; the following two situations make that effectively UTC midnight, which reads as 08:00 → next-day 08:00 in UTC+8:
+- **Affected**: all versions. Merge windows align to midnight **in the selected timezone**, and recording folder/file names are bucketed in the **server / container** system timezone; the following two situations make both effectively UTC, which reads as an 8-hour offset in UTC+8 (folder names 8 hours behind / daily timelapse windows 08:00 → next-day 08:00):
   1. The timezone is set to "Server timezone" (follow the system) — that follows the **server / container** system timezone, and Docker containers default to UTC;
   2. The timezone was changed but the service was not restarted — the automatic merge resolves its timezone **at startup**; saving the setting does not re-align running windows.
 - **Workaround**:
   1. Settings → General: change the timezone to an explicit `Asia/Shanghai` (do not use "Server timezone"), and save;
-  2. Restart the NVR service / container — automatic merges align correctly from the next local midnight;
-  3. Previously merged artifacts are not re-cut automatically: trigger a manual merge per date (the manual merge interprets dates in the currently saved timezone — effective immediately, no restart needed), e.g. `curl -u admin:PASSWORD -X POST "http://NVR_IP:9090/api/timelapse/{CAMERA_ID}/merge?date=2026-12-05"`; delete and re-merge old wrong-boundary artifacts as needed.
-- **Fix**: in progress — from the next release, saving the timezone applies immediately (automatic schedules hot-swap, no restart needed); the settings page also spells out what "Server timezone" means under Docker.
+  2. Restart the NVR service / container — automatic merges align correctly from the next local midnight, and new recording folders are named in the selected timezone;
+  3. Previously merged artifacts are not re-cut automatically: trigger a manual merge per date (the manual merge interprets dates in the currently saved timezone — effective immediately, no restart needed), e.g. `curl -u admin:PASSWORD -X POST "http://NVR_IP:9090/api/timelapse/{CAMERA_ID}/merge?date=2026-12-05"`; delete and re-merge old wrong-boundary artifacts as needed. Existing folder names are not renamed retroactively.
+- **Fix**: landed — an explicitly selected timezone now also drives recording folder/file naming from startup (takes effect on restart after saving); automatic schedules hot-swap on save; the fnOS app package follows the host system timezone automatically, so default installs name folders correctly out of the box; the settings page spells out these semantics.
 
 ## v0.15 line (v0.15.0)
 
@@ -98,41 +112,3 @@ Currently covering: **v0.16 (v0.16.0 – v0.16.2, latest) · v0.15 (v0.15.0) · 
 - **Affected**: v0.15.0 exposes APIs only, with no settings panels.
 - **Workaround**: upgrade to v0.16.1 (three management panels added to the settings page).
 - **Fix**: v0.16.1.
-
-## v0.14 line (v0.14.0 – v0.14.1)
-
-### Non-admin fnOS accounts bounced from the desktop gateway
-
-- **Symptom**: a non-admin fnOS user entering MiBee from the desktop is bounced right back to the login page.
-- **Workaround**: sign in with the admin account; or upgrade to v0.15.0.
-- **Fix**: v0.15.0.
-
-### Certain Xiaomi camera models crash the service on connect
-
-- **Symptom**: abnormal short frames from certain Xiaomi models crash the service.
-- **Workaround**: upgrade to v0.15.0.
-- **Fix**: v0.15.0 (short frames are dropped instead of crashing).
-
-### Saving a camera loses recording tier / pixel gating settings
-
-- **Symptom**: when creating a camera, "recording tier" and "pixel gating" settings are dropped and the audio trigger config is not returned.
-- **Workaround**: upgrade to v0.15.0; or re-enter these settings after saving.
-- **Fix**: v0.15.0.
-
-### Saving a camera overwrites the global transcode switch
-
-- **Symptom**: saving any camera unexpectedly changes the global transcode switch.
-- **Workaround**: upgrade to v0.15.0; or recheck the global transcode setting after saving a camera.
-- **Fix**: v0.15.0.
-
-### Home Assistant integration broken on HA 2025.12+
-
-- **Symptom**: after upgrading Home Assistant to 2025.12+, the MiBee integration entities stop working.
-- **Workaround**: upgrade to v0.15.0.
-- **Fix**: v0.15.0.
-
-### LAN discovery silently fails on some NAS models
-
-- **Symptom**: on some NAS distributions LAN discovery / pairing returns nothing without any error (mDNS registration fails silently).
-- **Workaround**: upgrade to v0.15.0; as a stopgap, add the camera by IP.
-- **Fix**: v0.15.0.

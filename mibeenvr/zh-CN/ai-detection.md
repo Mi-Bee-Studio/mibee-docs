@@ -21,6 +21,14 @@
 
 ![AI 检测设置面板](images/settings-ai.webp)
 
+### 检测结果与 AI 事件
+
+浏览器端检测框只叠加在浏览器画面上；开启全局 AI 后，监控大屏 / 回放 / 直播页的连续检测结果会按**相机 + 类别**聚合为**有始有终的时长事件**回传 NVR（`source=browser`）：
+
+- 同一类别连续命中 2 个检测周期才算出现；目标消失约 4 秒后事件结束，持续存在的目标每 5 分钟切分为一段；
+- 事件写入后出现在「仪表盘 → AI 事件」与回放时间轴中，带独立的「浏览器 AI」徽标，可按来源筛选，也能跳转到对应录像时刻；
+- 事件保留跟随录像/AI 事件的统一策略，没有独立保留规则；多个标签页重复上报的相同事件会按起始时间幂等合并。
+
 ### 自适应节流（自动，无需配置）
 
 推理在 Web Worker 中运行，当连续多次推理平均耗时 > 80ms（RPi 类 WASM SIMD 的典型值）时，系统会自动提高 frameSkip（单升不降，上限 10），保护页面不卡死。日志（仅 dev 构建）会显示 `throttling frameSkip X→Y`。
@@ -35,7 +43,7 @@
 
 如果**调任何参数（置信度 0.98、类别、模型）都无效**，框全是 `person:100%`，这是 H.265 解码出错的花屏帧导致模型输出爆炸 logit（数千），sigmoid 后全是 1.0，阈值完全失效。**已在代码层修复**：logit > 15 的框视为解码异常丢弃。如果你仍然看到满屏 100% 误报，请确认运行的是 #193 之后的版本。
 
-详见[已知问题：logit 爆炸误报](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/known-issues/ai-logit-false-positives.md)。
+详见[已知问题：logit 爆炸误报](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/known-issues/ai-logit-false-positives.md)。
 
 ### 2. 置信度阈值过低（最常见）
 
@@ -149,8 +157,8 @@ curl -u admin:密码 http://localhost:9090/api/ai/models
 
 ## 相关
 
-- [已知问题：logit 爆炸导致满屏 person:100% 误报](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/known-issues/ai-logit-false-positives.md)
-- [已知问题：ONNX 模型加载 gzip-trailer](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.16.1/docs/zh/known-issues/ai-onnx-gzip-trailer.md)
+- [已知问题：logit 爆炸导致满屏 person:100% 误报](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/known-issues/ai-logit-false-positives.md)
+- [已知问题：ONNX 模型加载 gzip-trailer](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/zh/known-issues/ai-onnx-gzip-trailer.md)
 - 架构：AI 推理完全在浏览器端（`web/src/lib/ai-detection/`），后端仅存配置与模型文件
 
 ## 浏览器推理运行时（按需下载）

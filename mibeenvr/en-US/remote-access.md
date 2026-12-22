@@ -4,9 +4,25 @@ MiBee NVR serves on the LAN by default. This guide covers how to make the NVR re
 
 > **This page covers only the minimal working configuration.** For advanced features of each tool (subnet routing, ACLs, exit nodes, custom certs), consult the tool's own documentation.
 
-## Built-in Remote Connection (coming soon)
+## Built-in P2P Remote Access
 
-MiBee NVR ships with a built-in encrypted remote-connection mode (NAT traversal with automatic relay fallback), designed to work with a companion mobile app. It is being finalized and will be documented here when it ships — the self-hosted options below are available today.
+MiBee NVR embeds a P2P device client for encrypted remote access: it dials out to a compatible signaling/relay service (no inbound port needed) and tunnels the web UI / API through an end-to-end encrypted channel. The feature is optional and needs a signaling deployment plus device credentials — configure the `p2p:` section or the P2P settings panel. See [Embedded P2P Remote Access](https://github.com/Mi-Bee-Studio/MiBeeNvr/blob/v0.17.0/docs/architecture/p2p.md) for the device-side model, configuration keys and reconnect behavior.
+
+### Bind the NVR with your phone (QR code)
+
+In the web console go to **Settings → Remote Access**; the "Scan to bind on phone" card at the top of the P2P panel binds a MiBee Scout app account to this NVR (administrators only):
+
+![Phone QR binding](images/p2p-bind-card.webp)
+
+1. Open MiBee Scout → **Remote** → **Scan to bind NVR** and scan the QR code on the card;
+2. The app verifies unique binding and quota automatically (up to 3 bound accounts by default; the first scan binds the current app account as the first slot);
+3. The binding list shows **NVR account / App account** and an **Unbind** action per row; to re-bind, unbind on the NVR first to free the slot — the NVR account can then be bound by another app account.
+
+- The QR code carries the device identity and a signed authorization for the current NVR admin account; it is **valid for 5 minutes** — click **Refresh QR code** to rotate it (the old code expires immediately).
+- If the platform is temporarily unreachable the card shows a hint while the QR code still works for first-time binding.
+- The QR code is a credential — do not share screenshots of it.
+
+If you do not run a P2P signaling/relay deployment, the self-hosted options below are the simplest path.
 
 ---
 
@@ -56,7 +72,7 @@ Add a tailscale sidecar next to the NVR in your `docker-compose.yml`:
 ```yaml
 services:
   mibee-nvr:
-    image: ghcr.io/mi-bee-studio/mibeenvr:latest
+    image: ghcr.io/mi-bee-studio/mibee-nvr:latest
     volumes:
       - ./data:/data
     network_mode: "service:tailscale"   # Key: share the tailscale network stack
@@ -96,7 +112,7 @@ After starting, the `mibee-nvr` device appears in the Tailscale admin console. R
 ```yaml
 services:
   mibee-nvr:
-    image: ghcr.io/mi-bee-studio/mibeenvr:latest
+    image: ghcr.io/mi-bee-studio/mibee-nvr:latest
     volumes:
       - ./data:/data
     ports:
